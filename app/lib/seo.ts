@@ -3,6 +3,14 @@
 // Generates meta tags, Open Graph, JSON-LD structured data, and canonical URLs.
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Fast kanonisk produktions-origin. Bruges til canonical-links, og:url og
+ * JSON-LD @id/url. MÅ IKKE udledes af `new URL(request.url).origin` — bag
+ * ingress/proxy er request-protokollen http, så canonicals blev http:// (GSC-
+ * fejl). Hardcodet https her, så alle canonicals er korrekte uanset request.
+ */
+export const SITE_URL = "https://specialklinik.dk";
+
 interface SeoOptions {
   title: string;
   description?: string;

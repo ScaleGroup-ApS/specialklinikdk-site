@@ -10,7 +10,7 @@ import { ContentSection } from "~/components/shared/ContentSection";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
 import { CountUp } from "~/components/motion/CountUp";
-import { buildMeta, buildWebsiteJsonLd } from "~/lib/seo";
+import { buildMeta, buildWebsiteJsonLd, SITE_URL } from "~/lib/seo";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -21,7 +21,7 @@ const STATS = [
 ];
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const siteUrl = new URL(request.url).origin;
+  const siteUrl = SITE_URL;
   return { siteUrl };
 }
 

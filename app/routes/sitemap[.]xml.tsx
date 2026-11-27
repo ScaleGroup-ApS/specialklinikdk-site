@@ -5,6 +5,7 @@
  * The site is fully code-defined, so routes are enumerated here directly.
  */
 import type { Route } from "./+types/sitemap[.]xml";
+import { SITE_URL } from "~/lib/seo";
 
 /** Public routes with their sitemap priority. Keep in sync with app/routes.ts. */
 const ROUTES: Array<{ path: string; priority: string; changefreq: string }> = [
@@ -23,8 +24,8 @@ const ROUTES: Array<{ path: string; priority: string; changefreq: string }> = [
   { path: "cookiepolitik", priority: "0.3", changefreq: "yearly" },
 ];
 
-export async function loader({ request }: Route.LoaderArgs) {
-  const siteUrl = new URL(request.url).origin;
+export async function loader(_args: Route.LoaderArgs) {
+  const siteUrl = SITE_URL;
   const lastmod = new Date().toISOString().split("T")[0];
 
   const xml = [
