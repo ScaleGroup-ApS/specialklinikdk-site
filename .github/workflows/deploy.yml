@@ -119,6 +119,6 @@ jobs:
             -n "$NAMESPACE"
 
           echo "Waiting for rollouts..."
-          kubectl rollout status deployment/customer-site -n "$NAMESPACE" --timeout=5m
+          kubectl rollout status deployment/customer-site -n "$NAMESPACE" --timeout=10m
 
           echo "All deployments rolled out successfully"
