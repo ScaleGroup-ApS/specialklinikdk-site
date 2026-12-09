@@ -29,7 +29,7 @@ const TIERS: Tier[] = [
     bookOnline: true,
   },
   {
-    ageGroup: "6 – 24 måneder",
+    ageGroup: "6 – 18 måneder",
     method: "Ringmetoden",
     description:
       "Samme tilgang med ekstra tid og tilpasning. Lokalbedøvelse og beroligende hvor det er relevant.",
