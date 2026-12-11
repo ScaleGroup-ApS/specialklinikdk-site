@@ -90,6 +90,7 @@ export function pick<T>(dict: Dict<T>, locale: Locale): T {
  */
 export const EN_READY: ReadonlySet<string> = new Set<string>([
   "/",
+  "/priser",
 ]);
 
 /** True if `danishPath` can be shown in `locale` today. Danish always; English

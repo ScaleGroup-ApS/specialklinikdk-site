@@ -28,6 +28,7 @@ const PAGES: Array<[path: string, file: string]> = [
 // the same PR that adds its English copy + wrapper.
 const EN_PAGES: Array<[path: string, file: string]> = [
   ["en", "routes/en.index.tsx"], // the `/en` home
+  ["en/priser", "routes/en.priser.tsx"],
 ];
 
 export default [
