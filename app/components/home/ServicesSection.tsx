@@ -23,7 +23,7 @@ const METHODS: Method[] = [
     tagline: "Skånsom til nyfødte og spædbørn",
     description:
       "Circumplast® anvendes til de mindste børn. En særligt skånsom, sutur-fri metode der giver forudsigelig heling og minimal efterbehandling.",
-    age: "0–24 mdr.",
+    age: "0–18 mdr.",
     ageLabel: "Alder",
     href: "/omskaering-med-ringmetoden",
   },
