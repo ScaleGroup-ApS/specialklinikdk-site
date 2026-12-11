@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useLocation } from "react-router";
 import { Header } from "~/components/Header";
 import { Footer } from "~/components/Footer";
 import { JsonLd } from "~/components/JsonLd";
@@ -6,37 +7,105 @@ import { SubpageHero } from "~/components/shared/SubpageHero";
 import { ContentSection } from "~/components/shared/ContentSection";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { openCookieSettings } from "~/components/CookieConsent";
-import { buildMeta, buildWebsiteJsonLd, SITE_URL } from "~/lib/seo";
+import { buildAltLinks, buildMeta, buildWebsiteJsonLd, localeUrl, SITE_URL } from "~/lib/seo";
+import { localeFromPath, OG_LOCALE } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+const COPY = {
+  da: {
+    eyebrow: "Juridisk · Cookiepolitik",
+    headline: "Cookiepolitik",
+    whatTitle: "Hvad er cookies?",
+    whatBody:
+      "Denne hjemmeside anvender cookies. En cookie er en lille tekstfil, der lagres på din computer, mobil eller tablet for at genkende enheden, huske indstillinger, lave statistik og forbedre brugeroplevelsen.",
+    useTitle: "Hvad bruger vi cookies til?",
+    useItems: [
+      "At få siden til at fungere teknisk.",
+      "At huske dine præferencer.",
+      "At analysere trafik og brugsmønstre.",
+      "At forbedre indhold og brugeroplevelse.",
+    ],
+    deleteTitle: "Slet eller blokér cookies",
+    deleteBody:
+      "Du kan til enhver tid slette eller blokere cookies i din browser. Hvis du blokerer cookies, kan visse funktioner på siden fungere dårligere.",
+    guideBefore: "Vejledning findes her: ",
+    reopenButton: "Genåbn cookieindstillinger",
+    contactTitle: "Kontakt",
+    contactBefore: "Hvis du har spørgsmål til vores cookiepolitik, kan du kontakte os på ",
+    contactAfter: ".",
+  },
+  en: {
+    eyebrow: "Legal · Cookie policy",
+    headline: "Cookie policy",
+    whatTitle: "What are cookies?",
+    whatBody:
+      "This website uses cookies. A cookie is a small text file stored on your computer, phone or tablet in order to recognise the device, remember settings, compile statistics and improve the user experience.",
+    useTitle: "What do we use cookies for?",
+    useItems: [
+      "To make the site work technically.",
+      "To remember your preferences.",
+      "To analyse traffic and usage patterns.",
+      "To improve content and the user experience.",
+    ],
+    deleteTitle: "Delete or block cookies",
+    deleteBody:
+      "You can delete or block cookies in your browser at any time. If you block cookies, some features of the site may work less well.",
+    guideBefore: "Guidance can be found here: ",
+    reopenButton: "Reopen cookie settings",
+    contactTitle: "Contact",
+    contactBefore: "If you have questions about our cookie policy, you can contact us at ",
+    contactAfter: ".",
+  },
+} as const;
+
+const META = {
+  da: {
+    title: "Cookiepolitik - Specialklinik Taastrup",
+    description:
+      "Læs hvordan vi anvender cookies, hvilke typer der bruges, og hvordan du kan slette eller blokere dem.",
+  },
+  en: {
+    title: "Cookie policy - Specialklinik Taastrup",
+    description:
+      "Read how we use cookies, which types are used, and how you can delete or block them.",
+  },
+} as const;
 
 export async function loader({ request }: { request: Request }) {
   const siteUrl = SITE_URL;
   return { siteUrl };
 }
 
-export function meta({ loaderData }: { loaderData?: { siteUrl: string } }) {
-  if (!loaderData) return [{ title: "Cookiepolitik - Specialklinik Taastrup" }];
+export function meta({ loaderData, location }: { loaderData?: { siteUrl: string }; location?: { pathname: string } }) {
+  const locale = localeFromPath(location?.pathname ?? "/cookiepolitik");
+  const m = locale === "en" ? META.en : META.da;
+  if (!loaderData) return [{ title: m.title }];
+
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
+  const pageUrl = localeUrl("/cookiepolitik", locale);
+
   return [
     ...buildMeta({
-      title: `Cookiepolitik - ${siteName}`,
-      description:
-        "Læs hvordan vi anvender cookies, hvilke typer der bruges, og hvordan du kan slette eller blokere dem.",
-      url: `${siteUrl}/cookiepolitik`,
+      title: m.title,
+      description: m.description,
+      url: pageUrl,
       siteName,
       siteUrl,
       type: "website",
-      locale: "da_DK",
+      locale: OG_LOCALE[locale],
     }),
-    { tagName: "link", rel: "canonical", href: `${siteUrl}/cookiepolitik` },
+    { tagName: "link", rel: "canonical", href: pageUrl },
+    ...buildAltLinks("/cookiepolitik"),
   ];
 }
 
 export default function Cookiepolitik({ loaderData }: { loaderData: { siteUrl: string } }) {
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
+  const locale = localeFromPath(useLocation().pathname);
+  const t = locale === "en" ? COPY.en : COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -45,12 +114,12 @@ export default function Cookiepolitik({ loaderData }: { loaderData: { siteUrl: s
 
       <main className="flex-1">
         <SubpageHero
-          eyebrow="Juridisk · Cookiepolitik"
+          eyebrow={t.eyebrow}
           size="xl"
           headline={
             <AnimatedWords
               as="span"
-              text="Cookiepolitik"
+              text={t.headline}
               className="block"
               delay={0.1}
             />
@@ -65,11 +134,9 @@ export default function Cookiepolitik({ loaderData }: { loaderData: { siteUrl: s
               viewport={{ once: true }}
               transition={{ duration: 0.8, ease: EASE }}
             >
-              <h2 className="display-lg text-[color:var(--color-ink)] mb-4">Hvad er cookies?</h2>
+              <h2 className="display-lg text-[color:var(--color-ink)] mb-4">{t.whatTitle}</h2>
               <p className="text-[17px] leading-[1.8] text-[color:var(--color-text-muted)]">
-                Denne hjemmeside anvender cookies. En cookie er en lille tekstfil, der lagres
-                på din computer, mobil eller tablet for at genkende enheden, huske
-                indstillinger, lave statistik og forbedre brugeroplevelsen.
+                {t.whatBody}
               </p>
             </motion.section>
 
@@ -79,24 +146,14 @@ export default function Cookiepolitik({ loaderData }: { loaderData: { siteUrl: s
               viewport={{ once: true }}
               transition={{ duration: 0.8, ease: EASE }}
             >
-              <h2 className="display-lg text-[color:var(--color-ink)] mb-4">Hvad bruger vi cookies til?</h2>
+              <h2 className="display-lg text-[color:var(--color-ink)] mb-4">{t.useTitle}</h2>
               <ul className="space-y-3 text-[17px] leading-[1.8] text-[color:var(--color-text-muted)]">
-                <li className="flex items-start gap-3">
-                  <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-[color:var(--color-accent-warm)] shrink-0" />
-                  At få siden til at fungere teknisk.
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-[color:var(--color-accent-warm)] shrink-0" />
-                  At huske dine præferencer.
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-[color:var(--color-accent-warm)] shrink-0" />
-                  At analysere trafik og brugsmønstre.
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-[color:var(--color-accent-warm)] shrink-0" />
-                  At forbedre indhold og brugeroplevelse.
-                </li>
+                {t.useItems.map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-[color:var(--color-accent-warm)] shrink-0" />
+                    {item}
+                  </li>
+                ))}
               </ul>
             </motion.section>
 
@@ -106,13 +163,12 @@ export default function Cookiepolitik({ loaderData }: { loaderData: { siteUrl: s
               viewport={{ once: true }}
               transition={{ duration: 0.8, ease: EASE }}
             >
-              <h2 className="display-lg text-[color:var(--color-ink)] mb-4">Slet eller blokér cookies</h2>
+              <h2 className="display-lg text-[color:var(--color-ink)] mb-4">{t.deleteTitle}</h2>
               <p className="text-[17px] leading-[1.8] text-[color:var(--color-text-muted)]">
-                Du kan til enhver tid slette eller blokere cookies i din browser. Hvis du
-                blokerer cookies, kan visse funktioner på siden fungere dårligere.
+                {t.deleteBody}
               </p>
               <p className="mt-3 text-[17px] leading-[1.8] text-[color:var(--color-text-muted)]">
-                Vejledning findes her:{" "}
+                {t.guideBefore}
                 <a
                   href="http://minecookies.org/cookiehandtering"
                   target="_blank"
@@ -127,7 +183,7 @@ export default function Cookiepolitik({ loaderData }: { loaderData: { siteUrl: s
                 onClick={openCookieSettings}
                 className="btn-outline mt-6"
               >
-                Genåbn cookieindstillinger
+                {t.reopenButton}
               </button>
             </motion.section>
 
@@ -138,15 +194,16 @@ export default function Cookiepolitik({ loaderData }: { loaderData: { siteUrl: s
               transition={{ duration: 0.8, ease: EASE }}
             >
               <div className="card-ivory p-8 rounded-[1.25rem]">
-                <h2 className="display-lg text-[color:var(--color-ink)] mb-4">Kontakt</h2>
+                <h2 className="display-lg text-[color:var(--color-ink)] mb-4">{t.contactTitle}</h2>
                 <p className="text-[17px] leading-[1.8] text-[color:var(--color-text-muted)]">
-                  Hvis du har spørgsmål til vores cookiepolitik, kan du kontakte os på{" "}
+                  {t.contactBefore}
                   <a
                     href="mailto:kontakt@specialklinik.dk"
                     className="animated-link text-[color:var(--color-ink)] font-medium"
                   >
                     kontakt@specialklinik.dk
-                  </a>.
+                  </a>
+                  {t.contactAfter}
                 </p>
               </div>
             </motion.section>

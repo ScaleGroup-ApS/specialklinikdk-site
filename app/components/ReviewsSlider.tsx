@@ -4,10 +4,43 @@
 //
 import { AnimatePresence, motion, useMotionValue, useTransform } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
+import { localeFromPath } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+// Only the chrome is translated. The review quotes themselves are left in the
+// language each customer wrote them in (Google/Trustpilot already mix Danish,
+// English and Swedish) — translating genuine testimonials would misrepresent
+// them.
+const UI = {
+  da: {
+    sticker: "Forældre fortæller",
+    h2a: "Ord fra",
+    h2b: "familier",
+    h2c: "der har været hos os.",
+    reviews: "Anmeldelser",
+    seeAll: "Se alle",
+    prev: "Forrige anmeldelse",
+    next: "Næste anmeldelse",
+    showReview: (n: number) => `Vis anmeldelse ${n}`,
+    stars: (n: number) => `${n} ud af 5 stjerner`,
+  },
+  en: {
+    sticker: "What parents say",
+    h2a: "Words from",
+    h2b: "families",
+    h2c: "who have been to us.",
+    reviews: "Reviews",
+    seeAll: "See all",
+    prev: "Previous review",
+    next: "Next review",
+    showReview: (n: number) => `Show review ${n}`,
+    stars: (n: number) => `${n} out of 5 stars`,
+  },
+} as const;
 
 // Public profile pages the stat cards link out to. Leave a value empty to
 // render that card as plain text (no link) instead of a broken anchor.
@@ -535,6 +568,7 @@ const REVIEWS: Review[] = [
 ];
 
 export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
+  const t = localeFromPath(useLocation().pathname) === "en" ? UI.en : UI.da;
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const total = reviews.length;
@@ -607,35 +641,25 @@ export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
             <div className="mb-6 flex items-center gap-3">
               <span className="sticker sticker-warm">
                 <span className="text-base leading-none">💬</span>
-                Forældre fortæller
+                {t.sticker}
               </span>
             </div>
             <h2 className="display-xl text-[color:var(--color-ink)] leading-[1.02]">
-              <AnimatedWords as="span" mode="inView" text="Ord fra" className="block" />{" "}
+              <AnimatedWords as="span" mode="inView" text={t.h2a} className="block" />{" "}
               <span className="relative inline-block">
-                <span className="font-display italic font-light">familier</span>
+                <span className="font-display italic font-light">{t.h2b}</span>
                 <HandDrawnUnderline
                   className="absolute left-0 right-0 -bottom-1 w-full h-3"
                   delay={0.7}
                 />
               </span>{" "}
-              der har været hos os.
+              {t.h2c}
             </h2>
 
             {/* Source meta */}
             <div className="mt-10 grid grid-cols-2 gap-3 max-w-sm">
-              <SourceStatCard
-                source="google"
-                label="Google"
-                count={GOOGLE_TOTAL}
-                href={GOOGLE_URL}
-              />
-              <SourceStatCard
-                source="trustpilot"
-                label="Trustpilot"
-                count={TRUSTPILOT_TOTAL}
-                href={TRUSTPILOT_URL}
-              />
+              <SourceStatCard source="google" label="Google" count={GOOGLE_TOTAL} href={GOOGLE_URL} reviewsLabel={t.reviews} seeAllLabel={t.seeAll} />
+              <SourceStatCard source="trustpilot" label="Trustpilot" count={TRUSTPILOT_TOTAL} href={TRUSTPILOT_URL} reviewsLabel={t.reviews} seeAllLabel={t.seeAll} />
             </div>
 
             {/* Controls */}
@@ -645,7 +669,7 @@ export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
                   pause();
                   prev();
                 }}
-                aria-label="Forrige anmeldelse"
+                aria-label={t.prev}
                 className="group inline-flex items-center justify-center w-11 h-11 rounded-full border border-[color:var(--color-border-strong)] hover:bg-[color:var(--color-ink)] hover:text-white transition-colors"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-4 h-4">
@@ -657,7 +681,7 @@ export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
                   pause();
                   next();
                 }}
-                aria-label="Næste anmeldelse"
+                aria-label={t.next}
                 className="group inline-flex items-center justify-center w-11 h-11 rounded-full border border-[color:var(--color-border-strong)] hover:bg-[color:var(--color-ink)] hover:text-white transition-colors"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-4 h-4">
@@ -715,7 +739,7 @@ export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
                 {/* Source badge */}
                 <div className="mb-6 flex items-center gap-3">
                   <SourceBadge source={r.source} />
-                  <Stars rating={r.rating} />
+                  <Stars rating={r.rating} label={t.stars(r.rating)} />
                   {r.date && (
                     <span className="text-[11px] uppercase tracking-[0.24em] text-[color:var(--color-text-muted)]">
                       {r.date}
@@ -751,7 +775,7 @@ export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
                     pause();
                     goTo(idx);
                   }}
-                  aria-label={`Vis anmeldelse ${idx + 1}`}
+                  aria-label={t.showReview(idx + 1)}
                   className="group flex items-center"
                 >
                   <span
@@ -779,11 +803,15 @@ function SourceStatCard({
   label,
   count,
   href,
+  reviewsLabel,
+  seeAllLabel,
 }: {
   source: ReviewSource;
   label: string;
   count: number;
   href?: string;
+  reviewsLabel: string;
+  seeAllLabel: string;
 }) {
   const Mark = source === "google" ? GoogleMark : TrustpilotMark;
   const inner = (
@@ -798,7 +826,7 @@ function SourceStatCard({
         {count}
       </p>
       <p className="text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-text-muted)] mt-1">
-        Anmeldelser
+        {reviewsLabel}
       </p>
     </>
   );
@@ -820,7 +848,7 @@ function SourceStatCard({
     >
       {inner}
       <span className="mt-3 inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.18em] text-[color:var(--color-text-muted)] transition-colors group-hover:text-[color:var(--color-ink)]">
-        Se alle
+        {seeAllLabel}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-3 h-3">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M7 17L17 7M9 7h8v8" />
         </svg>
@@ -829,9 +857,9 @@ function SourceStatCard({
   );
 }
 
-function Stars({ rating }: { rating: number }) {
+function Stars({ rating, label }: { rating: number; label: string }) {
   return (
-    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} ud af 5 stjerner`}>
+    <span className="inline-flex items-center gap-0.5" aria-label={label}>
       {Array.from({ length: 5 }).map((_, i) => (
         <svg
           key={i}

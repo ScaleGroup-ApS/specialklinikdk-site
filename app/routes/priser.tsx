@@ -10,7 +10,8 @@ import { ReviewsSlider } from "~/components/ReviewsSlider";
 import { PricingHero } from "~/components/priser/PricingHero";
 import { PricingCards } from "~/components/priser/PricingCards";
 import { CtaBand } from "~/components/home/CtaBand";
-import { buildMeta, buildWebsiteJsonLd, SITE_URL } from "~/lib/seo";
+import { buildAltLinks, buildMeta, buildWebsiteJsonLd, localeUrl, SITE_URL } from "~/lib/seo";
+import { localeFromPath, OG_LOCALE } from "~/lib/i18n";
 
 // ── Loader ────────────────────────────────────────────────────────────────────
 
@@ -21,24 +22,45 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 // ── Meta ──────────────────────────────────────────────────────────────────────
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: "Priser - Specialklinik Taastrup" }];
+const META = {
+  da: {
+    title: "Priser - Specialklinik Taastrup",
+    description:
+      "Tydelige priser for omskæring — efter alder og metode. Alt inklusive lovpligtig patientforsikring.",
+  },
+  en: {
+    title: "Prices - Specialklinik Taastrup",
+    description:
+      "Clear prices for circumcision — by age and method. Everything includes statutory patient insurance.",
+  },
+  sv: {
+    title: "Priser - Specialklinik Taastrup",
+    description:
+      "Tydliga priser för omskärelse — efter ålder och metod. Allt inklusive lagstadgad patientförsäkring.",
+  },
+} as const;
+
+export function meta({ loaderData, location }: Route.MetaArgs) {
+  const locale = localeFromPath(location?.pathname ?? "/priser");
+  const m = META[locale] ?? META.da;
+  if (!loaderData) return [{ title: m.title }];
 
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
+  const pageUrl = localeUrl("/priser", locale);
 
   return [
     ...buildMeta({
-      title: `Priser - ${siteName}`,
-      description:
-        "Tydelige priser for omskæring — efter alder og metode. Alt inklusive lovpligtig patientforsikring.",
-      url: `${siteUrl}/priser`,
+      title: m.title,
+      description: m.description,
+      url: pageUrl,
       siteName,
       siteUrl,
       type: "website",
-      locale: "da_DK",
+      locale: OG_LOCALE[locale],
     }),
-    { tagName: "link", rel: "canonical", href: `${siteUrl}/priser` },
+    { tagName: "link", rel: "canonical", href: pageUrl },
+    ...buildAltLinks("/priser"),
   ];
 }
 

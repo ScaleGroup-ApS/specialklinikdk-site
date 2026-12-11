@@ -1,7 +1,7 @@
 import { ContactSpamProtection } from "~/components/ContactSpamProtection";
 import type { Route } from "./+types/kontaktos";
 import { motion } from "framer-motion";
-import { useFetcher } from "react-router";
+import { useFetcher, useLocation } from "react-router";
 import { Header } from "~/components/Header";
 import { Footer } from "~/components/Footer";
 import { JsonLd } from "~/components/JsonLd";
@@ -12,83 +12,236 @@ import { ContentSection } from "~/components/shared/ContentSection";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
 import { MagneticButton } from "~/components/motion/MagneticButton";
-import { buildMeta, buildWebsiteJsonLd, SITE_URL } from "~/lib/seo";
+import { buildAltLinks, buildMeta, buildWebsiteJsonLd, localeUrl, SITE_URL } from "~/lib/seo";
+import { localeFromPath, OG_LOCALE } from "~/lib/i18n";
 import type { action as kontaktSendAction } from "./kontakt-send";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const CONTACT_ITEMS = [
-  {
-    label: "Email",
-    value: "kontakt@specialklinik.dk",
-    icon: "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
+// Per-page copy. Danish is byte-identical to the original; English is the
+// professional, clinical translation. Shared contact details (email, phone,
+// address) are never translated.
+const COPY = {
+  da: {
+    metaTitle: "Kontakt Specialklinik Taastrup | Få svar på dine spørgsmål om omskæring",
+    metaDesc:
+      "Har du spørgsmål om omskæring, eller vil du booke en tid til en professionel omskæringsprocedure? Kontakt Specialklinik Taastrup i dag. Vi tilbyder vores patienter en sikker og effektiv behandling, udført af erfarne læger.",
+    heroEyebrow: "Kontakt · Vi er klar til at hjælpe",
+    heroWord1: "Kontakt",
+    heroWord2: "klinikken.",
+    heroBody:
+      "Vi er her for at hjælpe jer med spørgsmål om omskæring, booking og forberedelse. Vores team giver jer tydelig information og støtte gennem hele forløbet.",
+    quickContact: "Hurtig kontakt",
+    emailLabel: "Email",
+    addressLabel: "Adresse",
+    writeEmail: "Skriv e-mail",
+    acutePhoneLabel: "Akut telefon",
+    acuteNote:
+      "Kun akutte henvendelser efter omskæring – øvrige spørgsmål bedes sendt på mail.",
+    clinicImgAlt: "Specialklinik Taastrup kliniklokaler",
+    formEyebrow: "Kontaktformular",
+    formH1a: "Send os en",
+    formH1b: "besked.",
+    formIntro:
+      "Skriv til os om omskæring, priser eller forberedelse — vi læser hver besked personligt og vender tilbage med et klart, konkret svar. Det tager under et minut at udfylde.",
+    trustPoints: [
+      {
+        title: "Svar inden for 24 timer",
+        body: "På hverdage vender vi tilbage samme eller næste dag.",
+      },
+      {
+        title: "Fortroligt og diskret",
+        body: "Dine oplysninger behandles GDPR-sikkert og deles aldrig.",
+      },
+      {
+        title: "Helt uforpligtende",
+        body: "Still spørgsmål frit — du binder dig ikke til noget.",
+      },
+    ],
+    ratingBold: "4.9 / 5",
+    ratingRest: " i vurdering · 1000+ familier har valgt Specialklinik Taastrup",
+    required1: "Felter markeret med",
+    required2: "er påkrævet.",
+    nameLabel: "Fulde navn",
+    namePlaceholder: "Fx Sara Hansen",
+    phoneLabel: "Telefon",
+    phonePlaceholder: "Fx 20 76 35 16",
+    emailFieldLabel: "Email",
+    emailPlaceholder: "din@email.dk",
+    topicLabel: "Hvad drejer det sig om?",
+    topicPlaceholder: "Vælg et emne (valgfrit)",
+    topics: [
+      "Book en tid til omskæring",
+      "Spørgsmål om priser",
+      "Spørgsmål om metode eller bedøvelse",
+      "Forberedelse og efterforløb",
+      "Andet",
+    ],
+    messageLabel: "Besked",
+    messagePlaceholder:
+      "Skriv gerne dit spørgsmål eller ønsket tidspunkt, så kan vi svare præcist.",
+    successMsg: "Tak for din besked! Vi vender tilbage til dig hurtigst muligt.",
+    genericError: "Der opstod en fejl. Prøv venligst igen.",
+    sending: "Sender...",
+    sendBtn: "Send besked",
+    privacyNote:
+      "Vi svarer typisk inden for 24 timer. Dine oplysninger behandles fortroligt og deles aldrig med tredjepart.",
+    mapEyebrow: "Find klinikken",
+    mapHeading: "Kort & rutevejledning",
+    mapBody:
+      "Taastrup S-togsstation ligger cirka 450 meter fra klinikken. Der er gratis parkering foran klinikken.",
+    mapTitle: "Kort over Specialklinik Taastrup",
   },
-  {
-    label: "Adresse",
-    value: "Taastrup Hovedgade 80, 2. th\n2630 Taastrup",
-    icon: "M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z",
+  en: {
+    metaTitle: "Contact Specialklinik Taastrup | Get answers to your questions about circumcision",
+    metaDesc:
+      "Do you have questions about circumcision, or would you like to book an appointment for a professional circumcision procedure? Contact Specialklinik Taastrup today. We offer our patients a safe and effective treatment, performed by experienced doctors.",
+    heroEyebrow: "Contact · We are ready to help",
+    heroWord1: "Contact",
+    heroWord2: "the clinic.",
+    heroBody:
+      "We are here to help you with questions about circumcision, booking and preparation. Our team gives you clear information and support throughout the entire process.",
+    quickContact: "Quick contact",
+    emailLabel: "Email",
+    addressLabel: "Address",
+    writeEmail: "Write an email",
+    acutePhoneLabel: "Emergency phone",
+    acuteNote:
+      "For urgent enquiries after a circumcision only – please send other questions by email.",
+    clinicImgAlt: "Specialklinik Taastrup clinic premises",
+    formEyebrow: "Contact form",
+    formH1a: "Send us a",
+    formH1b: "message.",
+    formIntro:
+      "Write to us about circumcision, prices or preparation — we read every message personally and get back to you with a clear, concrete answer. It takes under a minute to complete.",
+    trustPoints: [
+      {
+        title: "A reply within 24 hours",
+        body: "On weekdays we get back to you the same or the next day.",
+      },
+      {
+        title: "Confidential and discreet",
+        body: "Your information is handled securely in line with GDPR and is never shared.",
+      },
+      {
+        title: "Entirely without obligation",
+        body: "Ask any question freely — you are not committing to anything.",
+      },
+    ],
+    ratingBold: "4.9 / 5",
+    ratingRest: " rating · 1000+ families have chosen Specialklinik Taastrup",
+    required1: "Fields marked with",
+    required2: "are required.",
+    nameLabel: "Full name",
+    namePlaceholder: "E.g. Sara Hansen",
+    phoneLabel: "Phone",
+    phonePlaceholder: "E.g. 20 76 35 16",
+    emailFieldLabel: "Email",
+    emailPlaceholder: "your@email.com",
+    topicLabel: "What is it about?",
+    topicPlaceholder: "Choose a topic (optional)",
+    topics: [
+      "Book an appointment for circumcision",
+      "Questions about prices",
+      "Questions about method or anaesthesia",
+      "Preparation and aftercare",
+      "Other",
+    ],
+    messageLabel: "Message",
+    messagePlaceholder:
+      "Feel free to write your question or preferred time, so we can answer precisely.",
+    successMsg: "Thank you for your message! We will get back to you as soon as possible.",
+    genericError: "An error occurred. Please try again.",
+    sending: "Sending...",
+    sendBtn: "Send message",
+    privacyNote:
+      "We usually reply within 24 hours. Your information is treated confidentially and is never shared with third parties.",
+    mapEyebrow: "Find the clinic",
+    mapHeading: "Map & directions",
+    mapBody:
+      "Taastrup S-train station is about 450 metres from the clinic. There is free parking in front of the clinic.",
+    mapTitle: "Map of Specialklinik Taastrup",
   },
-];
+} as const;
 
-// Reassurance points shown alongside the form — reduces friction and answers
-// the "what happens if I send this" hesitation that costs conversions.
-const TRUST_POINTS = [
-  {
-    title: "Svar inden for 24 timer",
-    body: "På hverdage vender vi tilbage samme eller næste dag.",
-    icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
-  },
-  {
-    title: "Fortroligt og diskret",
-    body: "Dine oplysninger behandles GDPR-sikkert og deles aldrig.",
-    icon: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z",
-  },
-  {
-    title: "Helt uforpligtende",
-    body: "Still spørgsmål frit — du binder dig ikke til noget.",
-    icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
-  },
-];
-
-// Optional topic — guides the visitor and pre-qualifies the enquiry for the
-// clinic. Folded into the message body server-side (see /kontakt-send action).
-const CONTACT_TOPICS = [
-  "Book en tid til omskæring",
-  "Spørgsmål om priser",
-  "Spørgsmål om metode eller bedøvelse",
-  "Forberedelse og efterforløb",
-  "Andet",
-];
+// The contact action returns Danish error strings (it has no locale context and
+// its no-JS page is locale-aware on its own). On the English page we map the
+// known ones to English; anything else falls back to the generic error. The
+// server keys are never changed.
+const DA_TO_EN_ERRORS: Record<string, string> = {
+  "Udfyld venligst navn og email.": "Please fill in your name and email.",
+  "Beskeden kunne ikke sendes. Prøv igen.": "The message could not be sent. Please try again.",
+  "Bekræft venligst, at du ikke er en robot, og prøv igen.":
+    "Please confirm that you are not a robot and try again.",
+};
 
 export async function loader({ request }: Route.LoaderArgs) {
   const siteUrl = SITE_URL;
   return { siteUrl };
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: "Kontakt Specialklinik Taastrup | Få svar på dine spørgsmål om omskæring" }];
+export function meta({ loaderData, location }: Route.MetaArgs) {
+  const locale = localeFromPath(location?.pathname ?? "/kontakt-os");
+  const m = locale === "en" ? COPY.en : COPY.da;
+  if (!loaderData) return [{ title: m.metaTitle }];
+
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
+  const pageUrl = localeUrl("/kontakt-os", locale);
+
   return [
     ...buildMeta({
-      title: "Kontakt Specialklinik Taastrup | Få svar på dine spørgsmål om omskæring",
-      description:
-        "Har du spørgsmål om omskæring, eller vil du booke en tid til en professionel omskæringsprocedure? Kontakt Specialklinik Taastrup i dag. Vi tilbyder vores patienter en sikker og effektiv behandling, udført af erfarne læger.",
-      url: `${siteUrl}/kontakt-os`,
+      title: m.metaTitle,
+      description: m.metaDesc,
+      url: pageUrl,
       siteName,
       siteUrl,
       type: "website",
-      locale: "da_DK",
+      locale: OG_LOCALE[locale],
     }),
-    { tagName: "link", rel: "canonical", href: `${siteUrl}/kontakt-os` },
+    { tagName: "link", rel: "canonical", href: pageUrl },
+    ...buildAltLinks("/kontakt-os"),
   ];
 }
 
 export default function KontaktOs({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
+  const locale = localeFromPath(useLocation().pathname);
+  const t = locale === "en" ? COPY.en : COPY.da;
   const fetcher = useFetcher<typeof kontaktSendAction>();
   const isSubmitting = fetcher.state !== "idle";
+
+  // Keep no-JS users in their language: the English form posts to the English
+  // action route so its confirmation page renders in English. With JS the
+  // fetcher intercepts the response either way.
+  const sendAction = locale === "en" ? "/en/kontakt-send" : "/kontakt-send";
+
+  const rawError =
+    fetcher.data && !fetcher.data.ok && "error" in fetcher.data ? fetcher.data.error : undefined;
+  const shownError =
+    locale === "en"
+      ? (rawError ? (DA_TO_EN_ERRORS[rawError] ?? t.genericError) : t.genericError)
+      : (rawError ?? t.genericError);
+
+  const contactItems = [
+    {
+      label: t.emailLabel,
+      value: "kontakt@specialklinik.dk",
+      icon: "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
+    },
+    {
+      label: t.addressLabel,
+      value: "Taastrup Hovedgade 80, 2. th\n2630 Taastrup",
+      icon: "M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z",
+    },
+  ];
+
+  const trustIcons = [
+    "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
+    "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z",
+    "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
+  ];
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -97,19 +250,19 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
 
       <main className="flex-1">
         <SubpageHero
-          eyebrow="Kontakt · Vi er klar til at hjælpe"
+          eyebrow={t.heroEyebrow}
           headline={
             <>
               <AnimatedWords
                 as="span"
-                text="Kontakt"
+                text={t.heroWord1}
                 className="block"
                 delay={0.1}
               />
               <span className="relative inline-block">
                 <AnimatedWords
                   as="span"
-                  text="klinikken."
+                  text={t.heroWord2}
                   className="font-display italic font-light"
                   delay={0.25}
                 />
@@ -120,7 +273,7 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
               </span>
             </>
           }
-          body="Vi er her for at hjælpe jer med spørgsmål om omskæring, booking og forberedelse. Vores team giver jer tydelig information og støtte gennem hele forløbet."
+          body={t.heroBody}
         />
 
         {/* Contact grid */}
@@ -135,10 +288,10 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
             >
               <div className="card-elevated p-8">
                 <h2 className="font-heading text-xl font-medium text-[color:var(--color-ink)] mb-6">
-                  Hurtig kontakt
+                  {t.quickContact}
                 </h2>
                 <div className="space-y-5 mb-8">
-                  {CONTACT_ITEMS.map((item) => (
+                  {contactItems.map((item) => (
                     <div key={item.label} className="flex items-start gap-4">
                       <svg
                         className="w-5 h-5 text-[color:var(--color-accent-warm)] mt-0.5 shrink-0"
@@ -165,7 +318,7 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
 
                 <div className="flex flex-col sm:flex-row gap-3">
                   <a href="mailto:kontakt@specialklinik.dk" className="btn-gradient inline-flex justify-center items-center">
-                    Skriv e-mail
+                    {t.writeEmail}
                     <span className="btn-arrow">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M5 12h14M13 6l6 6-6 6" />
@@ -190,7 +343,7 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
                       />
                     </svg>
                     <div>
-                      <p className="eyebrow text-[11px] mb-1">Akut telefon</p>
+                      <p className="eyebrow text-[11px] mb-1">{t.acutePhoneLabel}</p>
                       <a
                         href="tel:+4520763516"
                         className="text-[15px] font-semibold text-[color:var(--color-ink)] animated-link"
@@ -198,8 +351,7 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
                         20 76 35 16
                       </a>
                       <p className="mt-2 text-[13px] leading-[1.7] text-[color:var(--color-text-muted)]">
-                        Kun akutte henvendelser efter omskæring – øvrige
-                        spørgsmål bedes sendt på mail.
+                        {t.acuteNote}
                       </p>
                     </div>
                   </div>
@@ -217,7 +369,7 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
               <div className="relative overflow-hidden rounded-[1.5rem] border border-[color:var(--color-border)] shadow-[0_50px_100px_-40px_rgba(11,16,32,0.25)]">
                 <img
                   src="/images/Klinikken-scaled%20(1).jpg"
-                  alt="Specialklinik Taastrup kliniklokaler"
+                  alt={t.clinicImgAlt}
                   className="w-full h-[320px] md:h-[440px] object-cover animate-ken-burns"
                   loading="lazy"
                 />
@@ -237,11 +389,11 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
               transition={{ duration: 0.8, ease: EASE }}
               className="lg:col-span-5 lg:sticky lg:top-28"
             >
-              <p className="eyebrow mb-4">Kontaktformular</p>
+              <p className="eyebrow mb-4">{t.formEyebrow}</p>
               <h2 className="display-lg text-[color:var(--color-ink)] mb-5">
-                <AnimatedWords as="span" mode="inView" text="Send os en" className="block" />
+                <AnimatedWords as="span" mode="inView" text={t.formH1a} className="block" />
                 <span className="relative inline-block">
-                  <span className="font-display italic font-light">besked.</span>
+                  <span className="font-display italic font-light">{t.formH1b}</span>
                   <HandDrawnUnderline
                     className="absolute left-0 right-0 -bottom-1 w-full h-3"
                     delay={0.6}
@@ -249,13 +401,11 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
                 </span>
               </h2>
               <p className="text-[15px] leading-[1.8] text-[color:var(--color-text-muted)] mb-9 max-w-md">
-                Skriv til os om omskæring, priser eller forberedelse — vi læser
-                hver besked personligt og vender tilbage med et klart, konkret
-                svar. Det tager under et minut at udfylde.
+                {t.formIntro}
               </p>
 
               <ul className="space-y-5 mb-9">
-                {TRUST_POINTS.map((point) => (
+                {t.trustPoints.map((point, i) => (
                   <li key={point.title} className="flex items-start gap-4">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-dim)] border border-[color:var(--color-border)]">
                       <svg
@@ -268,7 +418,7 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           strokeWidth={1.5}
-                          d={point.icon}
+                          d={trustIcons[i]}
                         />
                       </svg>
                     </span>
@@ -297,8 +447,7 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
                   ))}
                 </div>
                 <p className="text-[13px] leading-[1.5] text-[color:var(--color-ink)]">
-                  <span className="font-semibold">4.9 / 5</span> i vurdering ·
-                  1000+ familier har valgt Specialklinik Taastrup
+                  <span className="font-semibold">{t.ratingBold}</span>{t.ratingRest}
                 </p>
               </div>
             </motion.div>
@@ -313,7 +462,7 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
             >
               <fetcher.Form
                 method="post"
-                action="/kontakt-send"
+                action={sendAction}
                 className="card-elevated p-8 md:p-10"
               >
                 {/* Honeypot — hidden from real visitors, invisible to screen readers via
@@ -327,54 +476,54 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
                 </div>
 
                 <p className="text-[13px] text-[color:var(--color-text-muted)] mb-6">
-                  Felter markeret med <span className="text-[color:var(--color-accent-warm)]">*</span> er påkrævet.
+                  {t.required1} <span className="text-[color:var(--color-accent-warm)]">*</span> {t.required2}
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <label className="block">
                     <span className="text-[13px] font-semibold text-[color:var(--color-ink)] mb-1.5 block">
-                      Fulde navn <span className="text-[color:var(--color-accent-warm)]">*</span>
+                      {t.nameLabel} <span className="text-[color:var(--color-accent-warm)]">*</span>
                     </span>
                     <input
                       type="text"
                       name="fulde_navn"
                       required
                       autoComplete="name"
-                      placeholder="Fx Sara Hansen"
+                      placeholder={t.namePlaceholder}
                       className="w-full rounded-lg border border-[color:var(--color-border)] bg-white px-4 py-3 text-[color:var(--color-ink)] placeholder:text-[color:var(--color-text-muted)]/60 focus:outline-none focus:ring-2 focus:ring-[color:var(--color-primary)]/40 transition-shadow"
                     />
                   </label>
 
                   <label className="block">
                     <span className="text-[13px] font-semibold text-[color:var(--color-ink)] mb-1.5 block">
-                      Telefon
+                      {t.phoneLabel}
                     </span>
                     <input
                       type="tel"
                       name="telefon"
                       autoComplete="tel"
-                      placeholder="Fx 20 76 35 16"
+                      placeholder={t.phonePlaceholder}
                       className="w-full rounded-lg border border-[color:var(--color-border)] bg-white px-4 py-3 text-[color:var(--color-ink)] placeholder:text-[color:var(--color-text-muted)]/60 focus:outline-none focus:ring-2 focus:ring-[color:var(--color-primary)]/40 transition-shadow"
                     />
                   </label>
 
                   <label className="block md:col-span-2">
                     <span className="text-[13px] font-semibold text-[color:var(--color-ink)] mb-1.5 block">
-                      Email <span className="text-[color:var(--color-accent-warm)]">*</span>
+                      {t.emailFieldLabel} <span className="text-[color:var(--color-accent-warm)]">*</span>
                     </span>
                     <input
                       type="email"
                       name="email"
                       required
                       autoComplete="email"
-                      placeholder="din@email.dk"
+                      placeholder={t.emailPlaceholder}
                       className="w-full rounded-lg border border-[color:var(--color-border)] bg-white px-4 py-3 text-[color:var(--color-ink)] placeholder:text-[color:var(--color-text-muted)]/60 focus:outline-none focus:ring-2 focus:ring-[color:var(--color-primary)]/40 transition-shadow"
                     />
                   </label>
 
                   <label className="block md:col-span-2">
                     <span className="text-[13px] font-semibold text-[color:var(--color-ink)] mb-1.5 block">
-                      Hvad drejer det sig om?
+                      {t.topicLabel}
                     </span>
                     <select
                       name="emne"
@@ -382,9 +531,9 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
                       className="w-full rounded-lg border border-[color:var(--color-border)] bg-white px-4 py-3 text-[color:var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[color:var(--color-primary)]/40 transition-shadow"
                     >
                       <option value="" disabled>
-                        Vælg et emne (valgfrit)
+                        {t.topicPlaceholder}
                       </option>
-                      {CONTACT_TOPICS.map((topic) => (
+                      {t.topics.map((topic) => (
                         <option key={topic} value={topic}>
                           {topic}
                         </option>
@@ -394,12 +543,12 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
 
                   <label className="block md:col-span-2">
                     <span className="text-[13px] font-semibold text-[color:var(--color-ink)] mb-1.5 block">
-                      Besked
+                      {t.messageLabel}
                     </span>
                     <textarea
                       name="besked"
                       rows={5}
-                      placeholder="Skriv gerne dit spørgsmål eller ønsket tidspunkt, så kan vi svare præcist."
+                      placeholder={t.messagePlaceholder}
                       className="w-full rounded-lg border border-[color:var(--color-border)] bg-white px-4 py-3 text-[color:var(--color-ink)] placeholder:text-[color:var(--color-text-muted)]/60 focus:outline-none focus:ring-2 focus:ring-[color:var(--color-primary)]/40 transition-shadow resize-y"
                     />
                   </label>
@@ -419,12 +568,7 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     )}
-                    <span>
-                      {fetcher.data.ok
-                        ? "Tak for din besked! Vi vender tilbage til dig hurtigst muligt."
-                        : ("error" in fetcher.data ? fetcher.data.error : undefined) ??
-                          "Der opstod en fejl. Prøv venligst igen."}
-                    </span>
+                    <span>{fetcher.data.ok ? t.successMsg : shownError}</span>
                   </p>
                 )}
 
@@ -432,7 +576,7 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
                   <ContactSpamProtection />
                   <MagneticButton strength={6}>
                     <button type="submit" disabled={isSubmitting} className="btn-gradient w-full sm:w-auto disabled:opacity-60">
-                      {isSubmitting ? "Sender..." : "Send besked"}
+                      {isSubmitting ? t.sending : t.sendBtn}
                       <span className="btn-arrow">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M5 12h14M13 6l6 6-6 6" />
@@ -445,8 +589,7 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
                     <svg className="w-4 h-4 mt-0.5 shrink-0 text-[color:var(--color-accent-warm)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
-                    Vi svarer typisk inden for 24 timer. Dine oplysninger
-                    behandles fortroligt og deles aldrig med tredjepart.
+                    {t.privacyNote}
                   </p>
                 </div>
               </fetcher.Form>
@@ -463,10 +606,10 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
             transition={{ duration: 0.7, ease: EASE }}
             className="eyebrow mb-4"
           >
-            Find klinikken
+            {t.mapEyebrow}
           </motion.p>
           <h2 className="display-lg text-[color:var(--color-ink)] mb-4">
-            <AnimatedWords as="span" mode="inView" text="Kort & rutevejledning" className="block" />
+            <AnimatedWords as="span" mode="inView" text={t.mapHeading} className="block" />
           </h2>
           <motion.p
             initial={{ opacity: 0, y: 14 }}
@@ -475,8 +618,7 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
             transition={{ duration: 0.7, ease: EASE, delay: 0.1 }}
             className="text-[15px] leading-[1.8] text-[color:var(--color-text-muted)] mb-10 max-w-xl"
           >
-            Taastrup S-togsstation ligger cirka 450 meter fra klinikken. Der er gratis
-            parkering foran klinikken.
+            {t.mapBody}
           </motion.p>
 
           <motion.div
@@ -487,7 +629,7 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
           >
             <div className="card-elevated overflow-hidden">
               <iframe
-                title="Kort over Specialklinik Taastrup"
+                title={t.mapTitle}
                 src="https://maps.google.com/maps?q=Taastrup%20Hovedgade%2080%2C%202630%20Taastrup&z=15&output=embed"
                 width="100%"
                 height="380"

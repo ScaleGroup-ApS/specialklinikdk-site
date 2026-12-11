@@ -1,6 +1,27 @@
 import { mountAltcha } from "./altcha-widget";
 import { mountCap } from "./cap-widget";
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router";
+import { localeFromPath } from "~/lib/i18n";
+
+// Visible challenge copy per locale. The widget itself is third-party; only our
+// surrounding status/error text is translated.
+const CC_UI = {
+  da: {
+    confirm: "Bekræft venligst, at du ikke er en robot.",
+    noscript:
+      "Aktivér JavaScript for at sende formularen, eller kontakt os via telefon eller e-mail.",
+    failed: "Kontrollen kunne ikke indlæses.",
+    retry: "Prøv igen",
+  },
+  en: {
+    confirm: "Please confirm that you are not a robot.",
+    noscript:
+      "Enable JavaScript to send the form, or contact us by phone or email.",
+    failed: "The verification could not be loaded.",
+    retry: "Try again",
+  },
+} as const;
 
 type TurnstileApi = {
   render: (element: HTMLElement, options: Record<string, unknown>) => string;
@@ -59,6 +80,7 @@ export function ContactChallenge({
   onToken,
   onHoneypot,
 }: Props) {
+  const cc = localeFromPath(useLocation().pathname) === "en" ? CC_UI.en : CC_UI.da;
   const holder = useRef<HTMLDivElement>(null);
   const callback = useRef(onToken);
   callback.current = onToken;
@@ -174,22 +196,19 @@ export function ContactChallenge({
           <div ref={holder} />
           <input type="hidden" name="turnstile_token" value={token} />
           {!token && !failed && (
-            <p role="status">Bekræft venligst, at du ikke er en robot.</p>
+            <p role="status">{cc.confirm}</p>
           )}
-          <noscript>
-            Aktivér JavaScript for at sende formularen, eller kontakt os via
-            telefon eller e-mail.
-          </noscript>
+          <noscript>{cc.noscript}</noscript>
         </>
       )}
       {(failed || error) && (
         <p role="alert">
-          {error || "Kontrollen kunne ikke indlæses."}{" "}
+          {error || cc.failed}{" "}
           <button
             type="button"
             onClick={() => setAttempt((value) => value + 1)}
           >
-            Prøv igen
+            {cc.retry}
           </button>
         </p>
       )}
