@@ -172,3 +172,65 @@ export const FRONTPAGE_FAQ_EN: FaqItem[] = [
 export function frontpageFaq(locale: "da" | "en" | "sv"): FaqItem[] {
   return locale === "en" ? FRONTPAGE_FAQ_EN : FRONTPAGE_FAQ;
 }
+
+// English — the full FAQ page (all items, same order as FAQ_ITEMS). The first
+// four are kept byte-identical to FRONTPAGE_FAQ_EN so the teaser and the FAQ
+// page never diverge.
+export const FAQ_ITEMS_EN: FaqItem[] = [
+  ...FRONTPAGE_FAQ_EN,
+  {
+    q: "How long is the child in pain after circumcision?",
+    blocks: [
+      { type: "p", text: "Most children experience mild to moderate pain for the first 1–2 days after the procedure. The pain is typically greatest on the first day and gradually subsides. It can usually be managed well with Panodil Junior in the recommended doses." },
+      { type: "p", text: "After the first few days, most children feel markedly better, although the area may still be tender for up to a week. If the child continues to have significant pain after 3 days, or if you are unsure about the healing, you are always welcome to contact the clinic." },
+    ],
+  },
+  {
+    q: "How long before the wound has healed?",
+    blocks: [
+      { type: "p", text: "The wound itself typically heals within 1–2 weeks. In the first few days there will often be mild swelling and redness around the surgical area, which is entirely normal and a natural part of the healing process." },
+      { type: "p", text: "Mild swelling may occur for up to 3–4 weeks after the procedure. The final cosmetic result can only be assessed after about 6 weeks, once the area is fully healed and the swelling has completely subsided." },
+      { type: "p", text: "If you are concerned about the healing, or if signs of infection appear such as increasing redness, swelling, pus or fever, please contact the clinic." },
+    ],
+  },
+  {
+    q: "My child has a cold – should I cancel the appointment?",
+    blocks: [
+      { type: "p", text: "A mild cold is not necessarily a reason to cancel. If, however, the child is generally affected with fever, drowsiness or reduced appetite, you should cancel and book a new appointment once the child is well." },
+      { type: "p", text: "If you are in doubt, you are always welcome to contact the clinic before your visit." },
+    ],
+  },
+  {
+    q: "What should I bring to the clinic?",
+    a: "Remember to bring the child's health insurance card as well as extra nappies and a change of clothes. It can also be a good idea to bring sugar water, breast milk or infant formula, as these can help soothe the child during the procedure.",
+  },
+  {
+    q: "How does payment work?",
+    a: "Payment is made on arrival at the clinic. We accept all payment cards as well as MobilePay.",
+  },
+  {
+    q: "Do both parents need to come to the clinic?",
+    blocks: [
+      { type: "p", text: "We recommend that both parents attend the procedure. If only one parent can be present and you have joint custody, the absent parent must give written consent." },
+      { type: "p", text: "The consent must be worded as a short declaration that contains:" },
+      {
+        type: "ul",
+        items: [
+          "The absent parent's full name and signature.",
+          "The child's full name and CPR number (Danish civil registration number).",
+          "A statement that the parent in question consents to the circumcision of the child.",
+        ],
+      },
+      { type: "p", text: "The declaration must be brought to the clinic on the day of the procedure." },
+    ],
+  },
+  {
+    q: "Is circumcision of boys illegal?",
+    a: "Circumcision of boys is not illegal when it is carried out by authorised healthcare professionals and in accordance with the applicable rules. On 18 May 2021, the Danish Parliament (Folketinget) voted down a proposal to ban non-therapeutic circumcision of persons under 18 years of age.",
+  },
+];
+
+/** FAQ items for a locale (English where translated, otherwise Danish). */
+export function faqItems(locale: "da" | "en" | "sv"): FaqItem[] {
+  return locale === "en" ? FAQ_ITEMS_EN : FAQ_ITEMS;
+}

@@ -1,6 +1,6 @@
 import type { Route } from "./+types/tak-for-din-booking";
 import { motion } from "framer-motion";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { Header } from "~/components/Header";
 import { Footer } from "~/components/Footer";
 import { JsonLd } from "~/components/JsonLd";
@@ -8,38 +8,96 @@ import { SubpageHero } from "~/components/shared/SubpageHero";
 import { ContentSection } from "~/components/shared/ContentSection";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
-import { buildMeta, buildWebsiteJsonLd, SITE_URL } from "~/lib/seo";
+import { buildAltLinks, buildMeta, buildWebsiteJsonLd, localeUrl, SITE_URL } from "~/lib/seo";
+import { localeFromPath, OG_LOCALE, type Locale } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+const COPY: Record<"da" | "en", {
+  heroEyebrow: string;
+  heroLine1: string;
+  heroLine2: string;
+  heroBody: string;
+  prepPre: string;
+  prepLink: string;
+  prepPost: string;
+  questions: string;
+  address: string;
+}> = {
+  da: {
+    heroEyebrow: "Booking · Bekræftelse",
+    heroLine1: "Tak for din",
+    heroLine2: "booking.",
+    heroBody:
+      "Tak fordi du har booket en tid hos Specialklinik Taastrup. Vi glæder os til at tage imod dig og din familie.",
+    prepPre: "For at du kan møde velforberedt op, anbefaler vi, at du læser afsnittet ",
+    prepLink: "Forberedelse før omskæring",
+    prepPost: " på vores hjemmeside inden din tid.",
+    questions: "Har du spørgsmål inden da, er du altid velkommen til at kontakte os:",
+    address: "Taastrup Hovedgade 80, 2. th, 2630 Taastrup",
+  },
+  en: {
+    heroEyebrow: "Booking · Confirmation",
+    heroLine1: "Thank you for your",
+    heroLine2: "booking.",
+    heroBody:
+      "Thank you for booking an appointment at Specialklinik Taastrup. We look forward to welcoming you and your family.",
+    prepPre: "So that you can arrive well prepared, we recommend reading the section ",
+    prepLink: "Preparation before circumcision",
+    prepPost: " on our website before your appointment.",
+    questions: "If you have any questions beforehand, you are always welcome to contact us:",
+    address: "Taastrup Hovedgade 80, 2. th, 2630 Taastrup",
+  },
+};
 
 export async function loader({ request }: Route.LoaderArgs) {
   const siteUrl = SITE_URL;
   return { siteUrl };
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: "Tak for din booking | Specialklinik Taastrup" }];
+const META = {
+  da: {
+    title: "Tak for din booking | Specialklinik Taastrup",
+    description:
+      "Tak fordi du har booket en tid hos Specialklinik Taastrup. Vi glæder os til at tage imod dig og din familie.",
+  },
+  en: {
+    title: "Thank you for your booking | Specialklinik Taastrup",
+    description:
+      "Thank you for booking an appointment at Specialklinik Taastrup. We look forward to welcoming you and your family.",
+  },
+} as const;
+
+export function meta({ loaderData, location }: Route.MetaArgs) {
+  const locale = localeFromPath(location?.pathname ?? "/tak-for-din-booking");
+  const m = locale === "en" ? META.en : META.da;
+  if (!loaderData) return [{ title: m.title }];
+
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
+  const pageUrl = localeUrl("/tak-for-din-booking", locale);
+
   return [
     ...buildMeta({
-      title: `Tak for din booking | ${siteName}`,
-      description:
-        "Tak fordi du har booket en tid hos Specialklinik Taastrup. Vi glæder os til at tage imod dig og din familie.",
-      url: `${siteUrl}/tak-for-din-booking`,
+      title: m.title,
+      description: m.description,
+      url: pageUrl,
       siteName,
       siteUrl,
       type: "website",
-      locale: "da_DK",
+      locale: OG_LOCALE[locale],
       noindex: true,
     }),
-    { tagName: "link", rel: "canonical", href: `${siteUrl}/tak-for-din-booking` },
+    { tagName: "link", rel: "canonical", href: pageUrl },
+    ...buildAltLinks("/tak-for-din-booking"),
   ];
 }
 
 export default function TakForDinBooking({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
+  const locale: Locale = localeFromPath(useLocation().pathname);
+  const t = locale === "en" ? COPY.en : COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -48,19 +106,19 @@ export default function TakForDinBooking({ loaderData }: Route.ComponentProps) {
 
       <main className="flex-1">
         <SubpageHero
-          eyebrow="Booking · Bekræftelse"
+          eyebrow={t.heroEyebrow}
           headline={
             <>
               <AnimatedWords
                 as="span"
-                text="Tak for din"
+                text={t.heroLine1}
                 className="block"
                 delay={0.1}
               />
               <span className="relative inline-block">
                 <AnimatedWords
                   as="span"
-                  text="booking."
+                  text={t.heroLine2}
                   className="font-display italic font-light"
                   delay={0.25}
                 />
@@ -71,7 +129,7 @@ export default function TakForDinBooking({ loaderData }: Route.ComponentProps) {
               </span>
             </>
           }
-          body="Tak fordi du har booket en tid hos Specialklinik Taastrup. Vi glæder os til at tage imod dig og din familie."
+          body={t.heroBody}
         />
 
         <ContentSection bg="white" narrow>
@@ -82,14 +140,14 @@ export default function TakForDinBooking({ loaderData }: Route.ComponentProps) {
             transition={{ duration: 0.8, ease: EASE }}
             className="text-[17px] leading-[1.8] text-[color:var(--color-text-muted)]"
           >
-            For at du kan møde velforberedt op, anbefaler vi, at du læser afsnittet{" "}
+            {t.prepPre}
             <Link
               to="/forberedelse-inden-omskaering"
               className="animated-link text-[color:var(--color-ink)] font-medium"
             >
-              Forberedelse før omskæring
-            </Link>{" "}
-            på vores hjemmeside inden din tid.
+              {t.prepLink}
+            </Link>
+            {t.prepPost}
           </motion.p>
 
           <motion.p
@@ -99,7 +157,7 @@ export default function TakForDinBooking({ loaderData }: Route.ComponentProps) {
             transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
             className="mt-6 text-[17px] leading-[1.8] text-[color:var(--color-text-muted)]"
           >
-            Har du spørgsmål inden da, er du altid velkommen til at kontakte os:
+            {t.questions}
           </motion.p>
 
           <motion.ul
@@ -120,7 +178,7 @@ export default function TakForDinBooking({ loaderData }: Route.ComponentProps) {
             </li>
             <li className="flex items-center gap-3">
               <span aria-hidden>📍</span>
-              <span>Taastrup Hovedgade 80, 2. th, 2630 Taastrup</span>
+              <span>{t.address}</span>
             </li>
           </motion.ul>
         </ContentSection>

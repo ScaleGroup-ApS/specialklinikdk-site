@@ -91,6 +91,22 @@ export function pick<T>(dict: Dict<T>, locale: Locale): T {
 export const EN_READY: ReadonlySet<string> = new Set<string>([
   "/",
   "/priser",
+  "/omskaering",
+  "/forberedelse-inden-omskaering",
+  "/omskaering-med-klassisk-metode",
+  "/omskaering-med-ringmetoden",
+  "/omskaering-med-fuld-bedoevelse",
+  "/om-os",
+  "/faq",
+  "/kontakt-os",
+  "/booking",
+  "/privatlivspolitik",
+  "/cookiepolitik",
+  // NOTE: /kontakt-send and /tak-for-din-booking are intentionally NOT listed.
+  // Both are noindex utility targets (form POST / booking confirmation), not
+  // navigable pages — their /en/… routes are registered in routes.ts so they
+  // resolve, but EN_READY drives the sitemap + language switcher, which should
+  // not surface them.
 ]);
 
 /** True if `danishPath` can be shown in `locale` today. Danish always; English

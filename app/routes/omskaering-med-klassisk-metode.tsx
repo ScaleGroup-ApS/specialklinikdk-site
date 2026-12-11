@@ -1,5 +1,6 @@
 import type { Route } from "./+types/omskaering-med-klassisk-metode";
 import { motion } from "framer-motion";
+import { useLocation } from "react-router";
 import { Header } from "~/components/Header";
 import { Footer } from "~/components/Footer";
 import { JsonLd } from "~/components/JsonLd";
@@ -15,85 +16,252 @@ import {
 } from "~/components/shared/InfoBlock";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
-import { buildMeta, buildWebsiteJsonLd, SITE_URL } from "~/lib/seo";
+import { buildAltLinks, buildMeta, buildWebsiteJsonLd, localeUrl, SITE_URL } from "~/lib/seo";
+import { localeFromPath, OG_LOCALE } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const PROCEDURE = [
-  {
-    num: "01",
-    title: "Bedøvelse",
-    body: "Barnet bedøves med lokalbedøvelse gennem to indstikssteder omkring penis. Bedøvelsen tager kort tid at anlægge, men kan være ubehagelig. Sukkervand på sutteflaske virker beroligende. Der ventes ca. 15 minutter, til fuld effekt er opnået.",
+// Page copy per locale. Danish is the canonical source; English is a clinical,
+// faithful translation. Shared method names / prices come from terms.ts where
+// they recur; page-specific prose lives here.
+const COPY = {
+  da: {
+    heroEyebrow: "Klassisk metode",
+    heroLine1: "Omskæring med den",
+    heroLine2: "klassiske metode.",
+    heroBody:
+      "Denne side beskriver, hvordan omskæring med den klassiske metode foregår, hvad I kan forvente efter omskæringen, og hvilke forholdsregler der gælder.",
+    introP1:
+      "Omskæring med den klassiske metode i lokalbedøvelse tilbydes til børn på 6 – 11 år og koster 3.500 kr. inkl. lovpligtig patientforsikring. Forhuden fjernes med kirurgiske instrumenter, og hudens indre og ydre blad sys sammen med selvopløselig tråd. Stingene skal ikke fjernes — trådene opløses og absorberes i vævet i løbet af cirka 3 – 4 uger.",
+    introP2:
+      "Lokalbedøvelsen anlægges gennem to indstikssteder omkring penis, så barnet ikke mærker smerte under indgrebet. Er barnet under 6 år, foretages omskæring i fuld bedøvelse i stedet.",
+    infoSticker: "Vigtig information",
+    infoBody:
+      "Det er en forudsætning, at jeres barn inddrages i beslutningen i det omfang, dets modenhed tillader det, og at han kan samarbejde til at få indgrebet udført i lokalbedøvelse.",
+    imageAlt: "Kliniske rammer for behandling",
+    procEyebrow: "Forløbet",
+    procTitle: "Trin for trin",
+    procedure: [
+      {
+        num: "01",
+        title: "Bedøvelse",
+        body: "Barnet bedøves med lokalbedøvelse gennem to indstikssteder omkring penis. Bedøvelsen tager kort tid at anlægge, men kan være ubehagelig. Sukkervand på sutteflaske virker beroligende. Der ventes ca. 15 minutter, til fuld effekt er opnået.",
+      },
+      {
+        num: "02",
+        title: "Proceduren",
+        body: "Under sterile forhold løsnes huden omkring glans penis, forhuden fjernes med kirurgiske instrumenter, og hudens indre og ydre blad sys sammen med selvopløselig tråd. Forbindingen skal typisk sidde i 24 timer.",
+      },
+    ],
+    precautionsEyebrow: "Forholdsregler",
+    precautionsTitle: "Efter omskæringen",
+    precautions: [
+      "Smertestillende: Panodil Junior 24 mg/ml — 0,5 ml pr. kg kropsvægt hver 6. time i 3 dage, herefter efter behov.",
+      "Sørg for, at barnet har vandladning inden for 6-8 timer efter indgrebet.",
+      "Hygiejne: skyl området forsigtigt med håndbruser to gange dagligt, inden I smører med Fucidin.",
+      "Fucidin® salve 2% når såret er tørt: smør et tyndt lag morgen og aften i 7 dage på sårområdet. Træk ikke i stingene. Klinikken laver en elektronisk recept.",
+    ],
+    precautionsCallout:
+      "Efter cirka 24 timer skal forbindingen blødgøres under rindende vand og fjernes. Den kan godt klistre lidt — løsn den eventuelt med saltvand eller lidt babyolie. I kan også anvende klorhexidinpudder 1 – 2 gange dagligt (fås i håndkøb på apoteket), men ikke samtidig med Fucidin-salven — brug det på andre tidspunkter af dagen.",
+    painEyebrow: "Det første døgn",
+    painTitle: "Smerter og blødning",
+    pain: [
+      "Bedøvelsen aftager normalt efter 1-2 timer. Det er helt normalt, at barnet har smerter efter omskæringen — typisk mest udtalte på operationsdagen og de første par dage, hvorefter de aftager gradvist i takt med helingen.",
+      "Vær opmærksom på blødning fra operationsområdet. Let pletblødning gennem helingsperioden er normalt. Ved vedvarende sivning eller egentlig blødning skal I kontakte klinikken. Ved akut eller kraftig blødning kontaktes klinikken telefonisk — og kan klinikken ikke kontaktes uden for åbningstid, skal I kontakte vagtlægen.",
+    ],
+    activityEyebrow: "Ro til at hele",
+    activityTitle: "Aktivitet og hvile",
+    activity: [
+      "De første to dage skal barnet holde sengen. Det er tilladt at gå forsigtigt på toilet, men al anden aktivitet bør undgås.",
+      "De følgende dage — frem til såret er helet — må barnet gå forsigtigt rundt i hjemmet, men skal hvile i sengen det meste af dagen og undgå unødvendig bevægelse.",
+      "Fysisk aktivitet som fodbold, sport, trampolinspring og lignende skal undgås i 3 uger. Det samme gælder svømmehal, badning i hav eller sø samt andre aktiviteter, hvor operationsområdet udsættes for vand.",
+      "Barnet bør holdes hjemme fra skole eller institution i cirka 2 uger.",
+    ],
+    reactionsEyebrow: "Normale reaktioner",
+    reactionsTitle: "Inflammation, belægninger og heling",
+    inflammation: [
+      "Moderat hævelse, rødme og misfarvning af huden er typisk mest udtalt de første dage og aftager gradvist. Hævelsen kan variere gennem helingsperioden.",
+      "Sårbelægninger: hvide eller gullige belægninger på penishovedet (glans) og fibrinbelægninger omkring såret og stingene er normalt. De skal ikke fjernes og forsvinder af sig selv i løbet af en til to uger.",
+      "Let blålig eller mørkere misfarvning omkring indstiksstederne og på undersiden af penis, mellem penis og pung, er normalt og forsvinder gradvist.",
+      "Den normale helingstid er cirka 2 uger. Let hævelse kan vare i op til 3-4 uger, og det endelige kosmetiske resultat kan først vurderes efter cirka 6 uger.",
+    ],
+    infectionEyebrow: "Vær opmærksom",
+    infectionTitle: "Tegn på infektion",
+    infectionIntro:
+      "Infektion efter omskæring er sjælden, men kan forekomme. Kontakt klinikken, hvis I bemærker et eller flere af følgende:",
+    infectionSigns: [
+      "Udtalt hævelse",
+      "Tiltagende rødme eller varme",
+      "Pus eller gulligt sekret fra såret",
+      "Feber",
+      "Påvirket almentilstand",
+      "Besvær med vandladning",
+    ],
+    infectionCallout:
+      "Ved mistanke om infektion bedes I kontakte klinikken via e-mail. Ved påvirket almentilstand eller andre akutte symptomer kontaktes klinikken telefonisk.",
+    hiddenEyebrow: "Efter omskæringen er helet",
+    hiddenTitle: "Skjult penis (fedtpude)",
+    hiddenIntro: [
+      "Hos nogle spæd- og småbørn er der en naturlig fedtpude over kønsbenet, som kan få penis til at se kortere ud eller delvist skjult. Det kan betyde, at huden omkring penis dækker en del af penishovedet, og nogle forældre oplever derfor, at det ser ud, som om barnet ikke er omskåret.",
+      "Når såret er ophelet (ca. en uge efter indgrebet) anbefales det for at forebygge sammenvoksninger (adhærencer) mellem huden og penishovedet:",
+    ],
+    hiddenPenis: [
+      "Træk jævnligt huden blidt tilbage i det omfang, den dækker penishovedet.",
+      "Smør med en fed creme eller vaseline mellem huden og kanten af penishovedet.",
+    ],
+    hiddenOutro: [
+      "Hos nogle børn kan penis være delvist skjult i fedtpuden i måneder til år. Det er en normal anatomisk variation og ikke en komplikation til omskæringen. Hold jævnligt området rent, og forebyg sammenvoksninger ved at holde huden mobil omkring penishovedet. Efterhånden som barnet vokser, vil penis som regel blive mere synlig.",
+    ],
+    contactEyebrow: "Spørgsmål i helingsperioden",
+    contactTitle: "Kontakt til klinikken",
+    contact: [
+      "Ved spørgsmål eller bekymringer i helingsperioden bedes I kontakte klinikken via e-mail på kontakt@specialklinik.dk. Vi bestræber os på at besvare alle henvendelser inden for få timer.",
+      "Ved akutte problemer — herunder vedvarende blødning, betydelige smerter, besvær med vandladning eller andre forhold, der kræver akut vurdering — bedes I kontakte klinikken telefonisk på 20 76 35 16. Kan klinikken ikke kontaktes, og vurderes situationen akut uden for åbningstid, skal I kontakte vagtlægen.",
+    ],
   },
-  {
-    num: "02",
-    title: "Proceduren",
-    body: "Under sterile forhold løsnes huden omkring glans penis, forhuden fjernes med kirurgiske instrumenter, og hudens indre og ydre blad sys sammen med selvopløselig tråd. Forbindingen skal typisk sidde i 24 timer.",
+  en: {
+    heroEyebrow: "Classic method",
+    heroLine1: "Circumcision with the",
+    heroLine2: "classic method.",
+    heroBody:
+      "This page describes how circumcision with the classic method is carried out, what you can expect after the circumcision, and which precautions apply.",
+    introP1:
+      "Circumcision with the classic method under local anaesthesia is offered to children aged 6 – 11 years and costs 3.500 kr. including the statutory patient insurance. The foreskin is removed with surgical instruments, and the inner and outer layers of the skin are sutured together with self-dissolving thread. The stitches do not need to be removed — the thread dissolves and is absorbed into the tissue over about 3 – 4 weeks.",
+    introP2:
+      "The local anaesthetic is administered through two injection sites around the penis, so the child feels no pain during the procedure. If the child is under 6 years of age, the circumcision is performed under general anaesthesia instead.",
+    infoSticker: "Important information",
+    infoBody:
+      "It is a prerequisite that your child is involved in the decision to the extent his maturity allows, and that he is able to cooperate so the procedure can be carried out under local anaesthesia.",
+    imageAlt: "Clinical treatment surroundings",
+    procEyebrow: "The process",
+    procTitle: "Step by step",
+    procedure: [
+      {
+        num: "01",
+        title: "Anaesthesia",
+        body: "The child is given a local anaesthetic through two injection sites around the penis. The anaesthetic takes only a short time to administer but can be uncomfortable. Sugar water from a feeding bottle has a calming effect. We then wait about 15 minutes until full effect is achieved.",
+      },
+      {
+        num: "02",
+        title: "The procedure",
+        body: "Under sterile conditions the skin around the glans penis is released, the foreskin is removed with surgical instruments, and the inner and outer layers of the skin are sutured together with self-dissolving thread. The dressing should typically stay on for 24 hours.",
+      },
+    ],
+    precautionsEyebrow: "Precautions",
+    precautionsTitle: "After the circumcision",
+    precautions: [
+      "Pain relief: Panodil Junior 24 mg/ml — 0.5 ml per kg of body weight every 6 hours for 3 days, then as needed.",
+      "Make sure the child passes urine within 6-8 hours after the procedure.",
+      "Hygiene: rinse the area gently with a handheld shower twice daily before applying Fucidin.",
+      "Fucidin® ointment 2% once the wound is dry: apply a thin layer morning and evening for 7 days to the wound area. Do not pull at the stitches. The clinic issues an electronic prescription.",
+    ],
+    precautionsCallout:
+      "After about 24 hours the dressing should be softened under running water and removed. It may stick a little — if so, loosen it with saline or a little baby oil. You may also use chlorhexidine powder 1 – 2 times daily (available over the counter at the pharmacy), but not at the same time as the Fucidin ointment — use it at other times of the day.",
+    painEyebrow: "The first 24 hours",
+    painTitle: "Pain and bleeding",
+    pain: [
+      "The anaesthetic normally wears off after 1-2 hours. It is entirely normal for the child to have pain after the circumcision — typically most pronounced on the day of surgery and the first few days, after which it gradually subsides as healing progresses.",
+      "Watch for bleeding from the surgical area. Light spotting throughout the healing period is normal. In case of persistent oozing or actual bleeding, contact the clinic. In case of acute or heavy bleeding, contact the clinic by phone — and if the clinic cannot be reached outside opening hours, contact the on-call doctor (vagtlægen).",
+    ],
+    activityEyebrow: "Rest to heal",
+    activityTitle: "Activity and rest",
+    activity: [
+      "For the first two days the child should stay in bed. Going carefully to the toilet is allowed, but all other activity should be avoided.",
+      "Over the following days — until the wound has healed — the child may move carefully around the home, but should rest in bed for most of the day and avoid unnecessary movement.",
+      "Physical activity such as football, sport, trampolining and the like should be avoided for 3 weeks. The same applies to swimming pools, bathing in the sea or a lake, and other activities where the surgical area is exposed to water.",
+      "The child should be kept home from school or daycare for about 2 weeks.",
+    ],
+    reactionsEyebrow: "Normal reactions",
+    reactionsTitle: "Inflammation, coatings and healing",
+    inflammation: [
+      "Moderate swelling, redness and discolouration of the skin are typically most pronounced in the first days and subside gradually. The swelling may vary throughout the healing period.",
+      "Wound coatings: white or yellowish coatings on the head of the penis (glans) and fibrin coatings around the wound and stitches are normal. They should not be removed and disappear on their own within one to two weeks.",
+      "A slight bluish or darker discolouration around the injection sites and on the underside of the penis, between the penis and the scrotum, is normal and disappears gradually.",
+      "The normal healing time is about 2 weeks. Light swelling can last up to 3-4 weeks, and the final cosmetic result can only be assessed after about 6 weeks.",
+    ],
+    infectionEyebrow: "Be aware",
+    infectionTitle: "Signs of infection",
+    infectionIntro:
+      "Infection after circumcision is rare but can occur. Contact the clinic if you notice one or more of the following:",
+    infectionSigns: [
+      "Pronounced swelling",
+      "Increasing redness or warmth",
+      "Pus or yellowish discharge from the wound",
+      "Fever",
+      "Affected general condition",
+      "Difficulty passing urine",
+    ],
+    infectionCallout:
+      "If you suspect an infection, please contact the clinic by email. In case of an affected general condition or other acute symptoms, contact the clinic by phone.",
+    hiddenEyebrow: "After the circumcision has healed",
+    hiddenTitle: "Hidden penis (fat pad)",
+    hiddenIntro: [
+      "In some infants and toddlers there is a natural fat pad over the pubic bone that can make the penis look shorter or partly hidden. This can mean that the skin around the penis covers part of the head of the penis, and some parents therefore feel it looks as though the child is not circumcised.",
+      "Once the wound has healed (about one week after the procedure) the following is recommended to prevent adhesions between the skin and the head of the penis:",
+    ],
+    hiddenPenis: [
+      "Gently retract the skin regularly, to the extent it covers the head of the penis.",
+      "Apply a rich cream or petroleum jelly between the skin and the edge of the head of the penis.",
+    ],
+    hiddenOutro: [
+      "In some children the penis may be partly hidden in the fat pad for months to years. This is a normal anatomical variation and not a complication of the circumcision. Keep the area clean regularly, and prevent adhesions by keeping the skin mobile around the head of the penis. As the child grows, the penis will usually become more visible.",
+    ],
+    contactEyebrow: "Questions during the healing period",
+    contactTitle: "Contacting the clinic",
+    contact: [
+      "For questions or concerns during the healing period, please contact the clinic by email at kontakt@specialklinik.dk. We aim to answer all enquiries within a few hours.",
+      "For acute problems — including persistent bleeding, significant pain, difficulty passing urine or other conditions requiring urgent assessment — please contact the clinic by phone on 20 76 35 16. If the clinic cannot be reached and the situation is deemed acute outside opening hours, contact the on-call doctor (vagtlægen).",
+    ],
   },
-];
-
-const PRECAUTIONS = [
-  "Smertestillende: Panodil Junior 24 mg/ml — 0,5 ml pr. kg kropsvægt hver 6. time i 3 dage, herefter efter behov.",
-  "Sørg for, at barnet har vandladning inden for 6-8 timer efter indgrebet.",
-  "Hygiejne: skyl området forsigtigt med håndbruser to gange dagligt, inden I smører med Fucidin.",
-  "Fucidin® salve 2% når såret er tørt: smør et tyndt lag morgen og aften i 7 dage på sårområdet. Træk ikke i stingene. Klinikken laver en elektronisk recept.",
-];
-
-const ACTIVITY = [
-  "De første to dage skal barnet holde sengen. Det er tilladt at gå forsigtigt på toilet, men al anden aktivitet bør undgås.",
-  "De følgende dage — frem til såret er helet — må barnet gå forsigtigt rundt i hjemmet, men skal hvile i sengen det meste af dagen og undgå unødvendig bevægelse.",
-  "Fysisk aktivitet som fodbold, sport, trampolinspring og lignende skal undgås i 3 uger. Det samme gælder svømmehal, badning i hav eller sø samt andre aktiviteter, hvor operationsområdet udsættes for vand.",
-  "Barnet bør holdes hjemme fra skole eller institution i cirka 2 uger.",
-];
-
-const INFLAMMATION = [
-  "Moderat hævelse, rødme og misfarvning af huden er typisk mest udtalt de første dage og aftager gradvist. Hævelsen kan variere gennem helingsperioden.",
-  "Sårbelægninger: hvide eller gullige belægninger på penishovedet (glans) og fibrinbelægninger omkring såret og stingene er normalt. De skal ikke fjernes og forsvinder af sig selv i løbet af en til to uger.",
-  "Let blålig eller mørkere misfarvning omkring indstiksstederne og på undersiden af penis, mellem penis og pung, er normalt og forsvinder gradvist.",
-  "Den normale helingstid er cirka 2 uger. Let hævelse kan vare i op til 3-4 uger, og det endelige kosmetiske resultat kan først vurderes efter cirka 6 uger.",
-];
-
-const INFECTION_SIGNS = [
-  "Udtalt hævelse",
-  "Tiltagende rødme eller varme",
-  "Pus eller gulligt sekret fra såret",
-  "Feber",
-  "Påvirket almentilstand",
-  "Besvær med vandladning",
-];
-
-const HIDDEN_PENIS = [
-  "Træk jævnligt huden blidt tilbage i det omfang, den dækker penishovedet.",
-  "Smør med en fed creme eller vaseline mellem huden og kanten af penishovedet.",
-];
+} as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
   const siteUrl = SITE_URL;
   return { siteUrl };
 }
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: "Omskæring med klassisk metode - Specialklinik Taastrup" }];
+const META = {
+  da: {
+    title: "Omskæring med klassisk metode - Specialklinik Taastrup",
+    description:
+      "Information om omskæring med den klassiske metode: bedøvelse, procedure, efterforløb, aktivitet og hvile, normale reaktioner og komplikationer.",
+  },
+  en: {
+    title: "Circumcision with the classic method - Specialklinik Taastrup",
+    description:
+      "Information about circumcision with the classic method: anaesthesia, procedure, aftercare, activity and rest, normal reactions and complications.",
+  },
+} as const;
+
+export function meta({ loaderData, location }: Route.MetaArgs) {
+  const locale = localeFromPath(location?.pathname ?? "/omskaering-med-klassisk-metode");
+  const m = locale === "en" ? META.en : META.da;
+  if (!loaderData) return [{ title: m.title }];
+
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
+  const pageUrl = localeUrl("/omskaering-med-klassisk-metode", locale);
+
   return [
     ...buildMeta({
-      title: `Omskæring med klassisk metode - ${siteName}`,
-      description:
-        "Information om omskæring med den klassiske metode: bedøvelse, procedure, efterforløb, aktivitet og hvile, normale reaktioner og komplikationer.",
-      url: `${siteUrl}/omskaering-med-klassisk-metode`,
+      title: m.title,
+      description: m.description,
+      url: pageUrl,
       siteName,
       siteUrl,
       type: "website",
-      locale: "da_DK",
+      locale: OG_LOCALE[locale],
     }),
-    { tagName: "link", rel: "canonical", href: `${siteUrl}/omskaering-med-klassisk-metode` },
+    { tagName: "link", rel: "canonical", href: pageUrl },
+    ...buildAltLinks("/omskaering-med-klassisk-metode"),
   ];
 }
 
 export default function OmskaeringKlassisk({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
+  const locale = localeFromPath(useLocation().pathname);
+  const t = locale === "en" ? COPY.en : COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -102,19 +270,19 @@ export default function OmskaeringKlassisk({ loaderData }: Route.ComponentProps)
 
       <main className="flex-1">
         <SubpageHero
-          eyebrow="Klassisk metode"
+          eyebrow={t.heroEyebrow}
           headline={
             <>
               <AnimatedWords
                 as="span"
-                text="Omskæring med den"
+                text={t.heroLine1}
                 className="block"
                 delay={0.1}
               />
               <span className="relative inline-block">
                 <AnimatedWords
                   as="span"
-                  text="klassiske metode."
+                  text={t.heroLine2}
                   className="font-display italic font-light"
                   delay={0.3}
                 />
@@ -125,7 +293,7 @@ export default function OmskaeringKlassisk({ loaderData }: Route.ComponentProps)
               </span>
             </>
           }
-          body="Denne side beskriver, hvordan omskæring med den klassiske metode foregår, hvad I kan forvente efter omskæringen, og hvilke forholdsregler der gælder."
+          body={t.heroBody}
         />
 
         {/* Intro + prerequisite */}
@@ -139,11 +307,7 @@ export default function OmskaeringKlassisk({ loaderData }: Route.ComponentProps)
                 transition={{ duration: 0.8, ease: EASE }}
                 className="text-[17px] leading-[1.8] text-[color:var(--color-text-muted)]"
               >
-                Omskæring med den klassiske metode i lokalbedøvelse tilbydes til børn på
-                6 – 11 år og koster 3.500 kr. inkl. lovpligtig patientforsikring. Forhuden
-                fjernes med kirurgiske instrumenter, og hudens indre og ydre blad sys sammen
-                med selvopløselig tråd. Stingene skal ikke fjernes — trådene opløses og
-                absorberes i vævet i løbet af cirka 3 – 4 uger.
+                {t.introP1}
               </motion.p>
               <motion.p
                 initial={{ opacity: 0, y: 24 }}
@@ -152,9 +316,7 @@ export default function OmskaeringKlassisk({ loaderData }: Route.ComponentProps)
                 transition={{ duration: 0.8, ease: EASE, delay: 0.08 }}
                 className="text-[17px] leading-[1.8] text-[color:var(--color-text-muted)]"
               >
-                Lokalbedøvelsen anlægges gennem to indstikssteder omkring penis, så barnet
-                ikke mærker smerte under indgrebet. Er barnet under 6 år, foretages omskæring
-                i fuld bedøvelse i stedet.
+                {t.introP2}
               </motion.p>
             </div>
 
@@ -167,12 +329,10 @@ export default function OmskaeringKlassisk({ loaderData }: Route.ComponentProps)
             >
               <div className="card-elevated p-8 border-l-4 border-l-[color:var(--color-accent-warm)]">
                 <span className="sticker sticker-warm mb-5 inline-flex">
-                  Vigtig information
+                  {t.infoSticker}
                 </span>
                 <p className="text-[16px] leading-[1.8] text-[color:var(--color-text-muted)]">
-                  Det er en forudsætning, at jeres barn inddrages i beslutningen i det
-                  omfang, dets modenhed tillader det, og at han kan samarbejde til at få
-                  indgrebet udført i lokalbedøvelse.
+                  {t.infoBody}
                 </p>
               </div>
             </motion.div>
@@ -190,7 +350,7 @@ export default function OmskaeringKlassisk({ loaderData }: Route.ComponentProps)
             <div className="relative overflow-hidden rounded-[1.5rem] border border-[color:var(--color-border)] shadow-[0_50px_100px_-40px_rgba(11,16,32,0.25)]">
               <img
                 src="/images/Forside-specialklinik-Taastrup%20(2).jpg"
-                alt="Kliniske rammer for behandling"
+                alt={t.imageAlt}
                 className="w-full h-[280px] md:h-[400px] object-cover animate-ken-burns"
                 loading="lazy"
               />
@@ -207,14 +367,14 @@ export default function OmskaeringKlassisk({ loaderData }: Route.ComponentProps)
             transition={{ duration: 0.7, ease: EASE }}
             className="eyebrow mb-4"
           >
-            Forløbet
+            {t.procEyebrow}
           </motion.p>
           <h2 className="display-lg text-[color:var(--color-ink)] mb-12">
-            <AnimatedWords as="span" mode="inView" text="Trin for trin" className="block" />
+            <AnimatedWords as="span" mode="inView" text={t.procTitle} className="block" />
           </h2>
 
           <div className="grid md:grid-cols-2 gap-6">
-            {PROCEDURE.map((step, i) => (
+            {t.procedure.map((step, i) => (
               <motion.div
                 key={step.num}
                 initial={{ opacity: 0, y: 30 }}
@@ -238,80 +398,49 @@ export default function OmskaeringKlassisk({ loaderData }: Route.ComponentProps)
         </ContentSection>
 
         {/* Forholdsregler */}
-        <InfoSection bg="ivory" eyebrow="Forholdsregler" title="Efter omskæringen">
-          <BulletList items={PRECAUTIONS} />
-          <Callout>
-            Efter cirka 24 timer skal forbindingen blødgøres under rindende vand og fjernes.
-            Den kan godt klistre lidt — løsn den eventuelt med saltvand eller lidt babyolie. I
-            kan også anvende klorhexidinpudder 1 – 2 gange dagligt (fås i håndkøb på apoteket),
-            men ikke samtidig med Fucidin-salven — brug det på andre tidspunkter af dagen.
-          </Callout>
+        <InfoSection bg="ivory" eyebrow={t.precautionsEyebrow} title={t.precautionsTitle}>
+          <BulletList items={[...t.precautions]} />
+          <Callout>{t.precautionsCallout}</Callout>
         </InfoSection>
 
         {/* Smerter & blødning */}
-        <InfoSection bg="white" eyebrow="Det første døgn" title="Smerter og blødning">
-          <Prose
-            paragraphs={[
-              "Bedøvelsen aftager normalt efter 1-2 timer. Det er helt normalt, at barnet har smerter efter omskæringen — typisk mest udtalte på operationsdagen og de første par dage, hvorefter de aftager gradvist i takt med helingen.",
-              "Vær opmærksom på blødning fra operationsområdet. Let pletblødning gennem helingsperioden er normalt. Ved vedvarende sivning eller egentlig blødning skal I kontakte klinikken. Ved akut eller kraftig blødning kontaktes klinikken telefonisk — og kan klinikken ikke kontaktes uden for åbningstid, skal I kontakte vagtlægen.",
-            ]}
-          />
+        <InfoSection bg="white" eyebrow={t.painEyebrow} title={t.painTitle}>
+          <Prose paragraphs={[...t.pain]} />
         </InfoSection>
 
         {/* Aktivitet og hvile */}
-        <InfoSection bg="ivory" eyebrow="Ro til at hele" title="Aktivitet og hvile">
-          <BulletList items={ACTIVITY} />
+        <InfoSection bg="ivory" eyebrow={t.activityEyebrow} title={t.activityTitle}>
+          <BulletList items={[...t.activity]} />
         </InfoSection>
 
         {/* Normale reaktioner */}
-        <InfoSection bg="white" eyebrow="Normale reaktioner" title="Inflammation, belægninger og heling">
-          <BulletList items={INFLAMMATION} />
+        <InfoSection bg="white" eyebrow={t.reactionsEyebrow} title={t.reactionsTitle}>
+          <BulletList items={[...t.inflammation]} />
         </InfoSection>
 
         {/* Infektion */}
-        <InfoSection bg="ivory" eyebrow="Vær opmærksom" title="Tegn på infektion">
-          <Prose
-            paragraphs={[
-              "Infektion efter omskæring er sjælden, men kan forekomme. Kontakt klinikken, hvis I bemærker et eller flere af følgende:",
-            ]}
-          />
+        <InfoSection bg="ivory" eyebrow={t.infectionEyebrow} title={t.infectionTitle}>
+          <Prose paragraphs={[t.infectionIntro]} />
           <div className="mt-6">
-            <BulletList items={INFECTION_SIGNS} />
+            <BulletList items={[...t.infectionSigns]} />
           </div>
-          <Callout>
-            Ved mistanke om infektion bedes I kontakte klinikken via e-mail. Ved påvirket
-            almentilstand eller andre akutte symptomer kontaktes klinikken telefonisk.
-          </Callout>
+          <Callout>{t.infectionCallout}</Callout>
         </InfoSection>
 
         {/* Efter omskæringen er helet */}
-        <InfoSection bg="white" eyebrow="Efter omskæringen er helet" title="Skjult penis (fedtpude)">
-          <Prose
-            paragraphs={[
-              "Hos nogle spæd- og småbørn er der en naturlig fedtpude over kønsbenet, som kan få penis til at se kortere ud eller delvist skjult. Det kan betyde, at huden omkring penis dækker en del af penishovedet, og nogle forældre oplever derfor, at det ser ud, som om barnet ikke er omskåret.",
-              "Når såret er ophelet (ca. en uge efter indgrebet) anbefales det for at forebygge sammenvoksninger (adhærencer) mellem huden og penishovedet:",
-            ]}
-          />
+        <InfoSection bg="white" eyebrow={t.hiddenEyebrow} title={t.hiddenTitle}>
+          <Prose paragraphs={[...t.hiddenIntro]} />
           <div className="mt-6">
-            <BulletList items={HIDDEN_PENIS} />
+            <BulletList items={[...t.hiddenPenis]} />
           </div>
           <div className="mt-8">
-            <Prose
-              paragraphs={[
-                "Hos nogle børn kan penis være delvist skjult i fedtpuden i måneder til år. Det er en normal anatomisk variation og ikke en komplikation til omskæringen. Hold jævnligt området rent, og forebyg sammenvoksninger ved at holde huden mobil omkring penishovedet. Efterhånden som barnet vokser, vil penis som regel blive mere synlig.",
-              ]}
-            />
+            <Prose paragraphs={[...t.hiddenOutro]} />
           </div>
         </InfoSection>
 
         {/* Kontakt */}
-        <InfoSection bg="ivory" eyebrow="Spørgsmål i helingsperioden" title="Kontakt til klinikken">
-          <Prose
-            paragraphs={[
-              "Ved spørgsmål eller bekymringer i helingsperioden bedes I kontakte klinikken via e-mail på kontakt@specialklinik.dk. Vi bestræber os på at besvare alle henvendelser inden for få timer.",
-              "Ved akutte problemer — herunder vedvarende blødning, betydelige smerter, besvær med vandladning eller andre forhold, der kræver akut vurdering — bedes I kontakte klinikken telefonisk på 20 76 35 16. Kan klinikken ikke kontaktes, og vurderes situationen akut uden for åbningstid, skal I kontakte vagtlægen.",
-            ]}
-          />
+        <InfoSection bg="ivory" eyebrow={t.contactEyebrow} title={t.contactTitle}>
+          <Prose paragraphs={[...t.contact]} />
         </InfoSection>
 
         <ReviewsSlider />

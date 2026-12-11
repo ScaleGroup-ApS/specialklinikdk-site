@@ -1,15 +1,50 @@
 import { CONTACT_SPAM_ERROR, verifyContactSubmission } from '~/lib/contact-spam.server';
-import { data, Link, useActionData } from "react-router";
+import { data, Link, useActionData, useLocation } from "react-router";
 import { Header } from "~/components/Header";
 import { Footer } from "~/components/Footer";
 import { SubpageHero } from "~/components/shared/SubpageHero";
 import { ContentSection } from "~/components/shared/ContentSection";
 import { submitContactForm } from "~/lib/crm.server";
+import { localeFromPath } from "~/lib/i18n";
 import type { Route } from "./+types/kontakt-send";
 
-export function meta() {
+// Per-locale copy for the no-JS confirmation page. The page is noindex,nofollow
+// (a POST target, never crawled), so it carries no canonical/hreflang — only
+// the title and visible copy are localised.
+const COPY = {
+  da: {
+    title: "Kontakt Specialklinik Taastrup",
+    eyebrow: "Kontakt",
+    okHeadline: "Tak for din besked.",
+    errHeadline: "Beskeden kunne ikke sendes.",
+    okBody: "Vi vender tilbage til dig hurtigst muligt.",
+    genericError: "Der opstod en fejl. Prøv venligst igen.",
+    back: "Tilbage til kontakt",
+  },
+  en: {
+    title: "Contact Specialklinik Taastrup",
+    eyebrow: "Contact",
+    okHeadline: "Thank you for your message.",
+    errHeadline: "The message could not be sent.",
+    okBody: "We will get back to you as soon as possible.",
+    genericError: "An error occurred. Please try again.",
+    back: "Back to contact",
+  },
+} as const;
+
+// The action returns Danish error strings; map the known ones to English on the
+// English page. Unknown values fall back to the generic error.
+const DA_TO_EN_ERRORS: Record<string, string> = {
+  "Udfyld venligst navn og email.": "Please fill in your name and email.",
+  "Beskeden kunne ikke sendes. Prøv igen.": "The message could not be sent. Please try again.",
+  "Bekræft venligst, at du ikke er en robot, og prøv igen.":
+    "Please confirm that you are not a robot and try again.",
+};
+
+export function meta({ location }: Route.MetaArgs) {
+  const t = localeFromPath(location?.pathname ?? "/kontakt-send") === "en" ? COPY.en : COPY.da;
   return [
-    { title: "Kontakt Specialklinik Taastrup" },
+    { title: t.title },
     { name: "robots", content: "noindex, nofollow" },
   ];
 }
@@ -77,6 +112,14 @@ export async function action({ request }: Route.ActionArgs) {
 export default function KontaktSend() {
   const result = useActionData<typeof action>();
   const siteName = "Specialklinik Taastrup";
+  const locale = localeFromPath(useLocation().pathname);
+  const t = locale === "en" ? COPY.en : COPY.da;
+
+  const rawError = result && "error" in result ? result.error : undefined;
+  const shownError =
+    locale === "en"
+      ? (rawError ? (DA_TO_EN_ERRORS[rawError] ?? t.genericError) : t.genericError)
+      : (rawError ?? t.genericError);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -84,22 +127,17 @@ export default function KontaktSend() {
 
       <main className="flex-1">
         <SubpageHero
-          eyebrow="Kontakt"
-          headline={result?.ok ? "Tak for din besked." : "Beskeden kunne ikke sendes."}
-          body={
-            result?.ok
-              ? "Vi vender tilbage til dig hurtigst muligt."
-              : (result && "error" in result ? result.error : undefined) ??
-                "Der opstod en fejl. Prøv venligst igen."
-          }
+          eyebrow={t.eyebrow}
+          headline={result?.ok ? t.okHeadline : t.errHeadline}
+          body={result?.ok ? t.okBody : shownError}
         />
 
         <ContentSection bg="white" narrow>
           <Link
-            to="/kontakt-os"
+            to={locale === "en" ? "/en/kontakt-os" : "/kontakt-os"}
             className="animated-link text-[color:var(--color-ink)] font-medium text-[15px]"
           >
-            Tilbage til kontakt
+            {t.back}
           </Link>
         </ContentSection>
       </main>
