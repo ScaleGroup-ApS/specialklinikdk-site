@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Link, useLocation } from "react-router";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { MagneticButton } from "~/components/motion/MagneticButton";
-import { localeFromPath, localizedHref } from "~/lib/i18n";
+import { localeFromPath, localizedHref, pick } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -36,11 +36,25 @@ const T = {
     hours1: "By appointment only",
     hours2: "Book online",
   },
+  sv: {
+    h2a: "Boka en tid",
+    h2b: "— i trygga händer.",
+    lead:
+      "Reservera er tid online på några minuter — eller kontakta kliniken direkt för ett förutsättningslöst samtal om förloppet.",
+    book: "Boka tid",
+    write: "Skriv till oss",
+    addressLabel: "Adress",
+    contactLabel: "Kontakt",
+    sendMsg: "Skicka oss ett meddelande",
+    hoursLabel: "Öppettider",
+    hours1: "Endast efter överenskommelse",
+    hours2: "Boka online",
+  },
 } as const;
 
 export function CtaBand() {
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? T.en : T.da;
+  const t = locale === "en" ? T.en : locale === "sv" ? T.sv : T.da;
   const L = (p: string) => localizedHref(p, locale);
 
   return (

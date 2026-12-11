@@ -12,7 +12,7 @@ import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
 import { CountUp } from "~/components/motion/CountUp";
 import { buildAltLinks, buildMeta, buildWebsiteJsonLd, localeUrl, SITE_URL } from "~/lib/seo";
-import { localeFromPath, OG_LOCALE } from "~/lib/i18n";
+import { localeFromPath, OG_LOCALE, pick } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -65,6 +65,27 @@ const COPY = {
     metaDescription:
       "Specialklinik Taastrup specialises in circumcision procedures and offers our patients a safe and effective treatment performed by experienced doctors and healthcare professionals. Our clinic is equipped with the latest technology and designed to give our patients a comfortable experience in safe surroundings.",
   },
+  sv: {
+    heroEyebrow: "Om oss · Specialklinik Taastrup",
+    heroLine1: "Specialistläkare med",
+    heroLine2: "många års erfarenhet.",
+    sticker: "Est. 2023 · Taastrup",
+    statLabels: [
+      "Kirurgisk Klinik Brabrand grundad",
+      "Lyckade ingrepp utförda",
+      "Auktoriserade specialistläkare",
+    ],
+    aboutP1Rest:
+      " grundades 2023 och är en underavdelning av Kirurgisk Klinik Brabrand, som har funnits sedan 1995. Kliniken bemannas av auktoriserade specialistläkare med många års erfarenhet av omskärelse av spädbarn och pojkar.",
+    aboutP2:
+      "Vi följer den danska Styrelsen for Patientsikkerheds riktlinjer om icke-terapeutisk omskärelse av pojkar, och vårt främsta mål är att leverera behandling av hög kvalitet, så att föräldrar kan känna sig trygga med att låta sin son bli omskuren hos oss.",
+    aboutP3:
+      "Vi lägger stor vikt vid att ge föräldrarna utförlig information både före, under och efter ingreppet. Det har lett till hög tillfredsställelse och en stark rekommendationsgrad från familjer som har besökt kliniken.",
+    imgAlt: "Specialklinik Taastrup — kliniken inifrån",
+    metaTitle: "Om Specialklinik Taastrup | Erfarna läkare i trygga ramar",
+    metaDescription:
+      "Specialklinik Taastrup är specialiserad på omskärelseprocedurer och erbjuder våra patienter en säker och effektiv behandling utförd av erfarna läkare och vårdpersonal. Vår klinik är utrustad med den senaste tekniken och är utformad för att ge våra patienter en bekväm upplevelse i trygga ramar.",
+  },
 } as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -74,7 +95,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/om-os");
-  const m = locale === "en" ? COPY.en : COPY.da;
+  const m = locale === "en" ? COPY.en : locale === "sv" ? COPY.sv : COPY.da;
   if (!loaderData) return [{ title: m.metaTitle }];
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
@@ -98,7 +119,7 @@ export default function OmOs({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = locale === "en" ? COPY.en : locale === "sv" ? COPY.sv : COPY.da;
   const stats = STAT_VALUES.map((value, i) => ({ value, label: t.statLabels[i] }));
 
   return (

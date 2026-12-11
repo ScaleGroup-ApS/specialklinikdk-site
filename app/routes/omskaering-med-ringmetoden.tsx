@@ -18,7 +18,7 @@ import {
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
 import { buildAltLinks, buildMeta, buildWebsiteJsonLd, localeUrl, SITE_URL } from "~/lib/seo";
-import { localeFromPath, OG_LOCALE } from "~/lib/i18n";
+import { localeFromPath, OG_LOCALE, pick } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -301,6 +301,139 @@ const COPY = {
       "For urgent problems — including persistent bleeding, significant pain, difficulty urinating or other conditions requiring acute assessment — please contact the clinic by phone on 20 76 35 16. If the clinic cannot be reached and the situation is deemed acute outside opening hours, contact the out-of-hours doctor (vagtlæge).",
     ],
   },
+  sv: {
+    heroEyebrow: "Ringmetoden · Circumplast®",
+    heroLine1: "Omskärelse med",
+    heroLine2: "ringmetoden.",
+
+    introEyebrow: "Ringmetoden med Circumplast®",
+    introP1a:
+      "Specialklinik Taastrup är stolta över att kunna presentera Circumplast® i Danmark. Circumplast® är en avancerad ring för omskärelse av pojkar som är överlägsen den traditionella Plastibell-ringen. Flera studier har visat att användningen av Circumplast® är förknippad med en lägre risk för komplikationer. Särskilt den välkända risken för att ringen förskjuts nedåt och fastnar runt penisskaftet med kraftig smärta och försvårad vattenkastning som följd föreligger inte med Circumplast® jämfört med Plastibell. Detta belyses i en artikel från 2023, där 1 000 omskärelser utfördes med Circumplast® (",
+    introStudyLink: "läs studien",
+    introP1b: ").",
+    introP2a:
+      "Det beror på Circumplasts® helt unika cylindriska form, som skiljer sig från den traditionella Plastibell-ringen. Circumplast® tillverkas av det engelska medicintekniska företaget Novadien Healthcare och är godkänd av både den amerikanska läkemedelsmyndigheten FDA och UKCA-märkt i Storbritannien. Du kan läsa mer om Circumplast® ",
+    introHereLink: "här",
+    introP2mid: ", och se ",
+    introVideoLink: "videon",
+    introP2b:
+      " med en jämförelse av operationstekniken med Circumplast® och Plastibell.",
+
+    cardSticker: "FDA- och UKCA-godkänd",
+    cardQuote:
+      "Lägre risk för komplikationer jämfört med den traditionella Plastibell-ringen.",
+    cardNote:
+      "Dokumenterat i en studie från 2023 med 1 000 omskärelser med Circumplast®.",
+
+    imageAlt: "Trygga omgivningar hos Specialklinik Taastrup",
+
+    procEyebrow: "Förloppet",
+    procTitle: "Steg för steg",
+    procedure: [
+      {
+        num: "01",
+        title: "Bedövning",
+        body: "Barnet bedövas med lokalbedövning genom två instickställen runt penis. Vi rekommenderar bedövningskräm före ankomst, och sockervatten på nappflaska verkar lugnande. Efter anläggning väntar man cirka 10–20 minuter för full effekt.",
+      },
+      {
+        num: "02",
+        title: "Ingreppet",
+        body: "Förhuden lossas från ollonet (glans penis). En plastring placeras runt penishuvudet, huden dras ut över ringen och en stram ligatur knyts i nivå med omskärelsen. Överflödig hud klipps bort och ringen faller av av sig själv efter 5–10 dagar.",
+      },
+    ],
+
+    precautionsEyebrow: "Försiktighetsåtgärder",
+    precautionsTitle: "Efter omskärelsen",
+    precautions: [
+      "Täck operationsområdet i blöjan med ett torrt förband, till exempel en bit Mesoft®, för att förebygga förorening med avföring och urin.",
+      "Smärtlindring: Panodil Junior 24 mg/ml — 0,5 ml per kg kroppsvikt var 6:e timme i 2 dagar, därefter vid behov.",
+      "Se till att barnet kastar vatten inom 6–8 timmar efter ingreppet.",
+      "Hygien: skölj området försiktigt med handdusch efter varje blöjbyte om det finns avföring eller en mycket blöt blöja. Barnet får gärna ta ett kort karbad på cirka 5 minuter vid behov — babyolja och mild babyschampo får användas i vattnet.",
+      "Fucidin® salva 2 % från dag 2: smörj ett tunt lager morgon och kväll i 7 dagar på den överflödiga huden utanpå ringen. Dra inte i ringen eller ligaturerna. Kliniken utfärdar ett elektroniskt recept.",
+    ],
+
+    painEyebrow: "Det första dygnet",
+    painTitle: "Smärta och blödning",
+    pain: [
+      "Bedövningen avtar normalt efter 1–2 timmar. Det är helt normalt att barnet har smärta efter omskärelsen — vanligtvis mest uttalad på operationsdagen, varefter den gradvis avtar. När ringen börjar lossna kan ömhet eller smärta uppstå igen.",
+      "Var uppmärksam på blödning från operationsområdet. Det första dygnet rekommenderas att kontrollera blöjan ungefär en gång i timmen under dagtid och ett par gånger under natten. Lätt småblödning genom hela läkningsperioden är normalt.",
+      "Vid ihållande sivande eller egentlig blödning ska ni kontakta kliniken. Vid akut eller kraftig blödning kontaktas kliniken per telefon. Om kliniken inte kan nås och situationen bedöms som akut utanför öppettiderna ska ni kontakta jourläkaren (vagtlæge).",
+    ],
+
+    ringEyebrow: "Viktig information",
+    ringTitle: "Ringen faller av av sig själv",
+    ringP: [
+      "Ringen faller normalt av av sig själv efter 5–10 dagar tillsammans med den överflödiga huden, som gradvis torkar in och blir blek, brun eller svart. Om ringen endast delvis har lossnat ska ni låta den sitta kvar tills den faller av helt av sig själv.",
+    ],
+    ringCallout:
+      "Om ringen inte har fallit av efter 14 dagar, eller om uttalad svullnad, kraftig smärta eller svårigheter att kasta vatten uppstår, ber vi er kontakta kliniken via e-post. Vid akuta problem kontaktas kliniken per telefon.",
+
+    inflEyebrow: "Normala reaktioner",
+    inflTitle: "Inflammation, beläggningar och läkning",
+    inflammation: [
+      "Måttlig svullnad, rodnad och missfärgning av huden kan förekomma tills ringen faller av och avtar därefter gradvis. Svullnaden kan variera genom hela läkningsperioden.",
+      "Sårbeläggningar: vita eller gulaktiga beläggningar på penishuvudet (glans) och fibrinbeläggningar runt såret och ringen är normalt. De ska inte avlägsnas och försvinner av sig själva inom några veckor.",
+      "Lätt blåaktig eller mörkare missfärgning runt instickställena och på penis undersida, mellan penis och pungen, är normalt och försvinner gradvis.",
+      "Den normala läkningstiden är cirka 2 veckor. Lätt svullnad kan kvarstå i upp till 3–4 veckor, och det slutliga kosmetiska resultatet kan först bedömas efter cirka 6 veckor.",
+    ],
+
+    infEyebrow: "Var uppmärksam",
+    infTitle: "Tecken på infektion",
+    infIntro:
+      "Infektion efter omskärelse är sällsynt men kan förekomma. Kontakta kliniken om ni märker ett eller flera av följande:",
+    infectionSigns: [
+      "Uttalad svullnad",
+      "Tilltagande rodnad eller värme",
+      "Var eller gulaktigt sekret från såret",
+      "Feber",
+      "Påverkat allmäntillstånd",
+      "Svårigheter att kasta vatten",
+    ],
+    infCallout:
+      "Vid misstanke om infektion ber vi er kontakta kliniken via e-post. Vid påverkat allmäntillstånd eller andra akuta symtom kontaktas kliniken per telefon.",
+
+    pressEyebrow: "Medan ringen sitter kvar",
+    pressTitle: "Undvik tryck på operationsområdet",
+    pressIntro:
+      "Så länge ringen sitter kvar bör onödigt tryck på operationsområdet undvikas.",
+    recommendHeading: "Vi rekommenderar",
+    recommend: [
+      "Använd löst sittande kläder.",
+      "Knäpp inte knappar på body över operationsområdet.",
+      "Undvik tryck mot penis när barnet bärs eller rapar.",
+      "Spänn inte säkerhetsbälten i bilbarnstol onödigt hårt över operationsområdet.",
+    ],
+    avoidHeading: "Undvik dessutom",
+    avoid: [
+      "Magläge.",
+      "Bärselar.",
+      "Andra hjälpmedel eller aktiviteter som ger direkt tryck mot operationsområdet.",
+      "Att låta barnet ligga utan blöja — spädbarn sparkar ofta med benen och kan träffa operationsområdet, vilket kan orsaka smärta, irritation eller blödning.",
+    ],
+    pressCallout:
+      "Barnet får gärna sitta i bilbarnstol så länge bältet inte spänns onödigt hårt över operationsområdet.",
+
+    hiddenEyebrow: "Efter att ringen har fallit av",
+    hiddenTitle: "Dold penis (fettkudde)",
+    hiddenP: [
+      "Hos vissa spädbarn och småbarn finns en naturlig fettkudde över blygdbenet, som kan få penis att se kortare ut eller delvis dold. Det kan innebära att huden runt penis täcker en del av penishuvudet, och vissa föräldrar upplever därför att det ser ut som om barnet inte är omskuret.",
+      "För att förebygga sammanväxningar (adherenser) mellan huden och penishuvudet rekommenderas:",
+    ],
+    hidden: [
+      "Dra regelbundet tillbaka huden försiktigt i den mån den täcker penishuvudet.",
+      "Smörj med en fet kräm eller vaselin mellan huden och kanten av penishuvudet.",
+    ],
+    hiddenFinal: [
+      "Hos vissa barn kan penis vara delvis dold i fettkudden i månader till år. Det är en normal anatomisk variation och inte en komplikation till omskärelsen. Håll området rent regelbundet och förebygg sammanväxningar genom att hålla huden rörlig runt penishuvudet. I takt med att barnet växer blir penis vanligtvis mer synlig.",
+    ],
+
+    contactEyebrow: "Frågor under läkningsperioden",
+    contactTitle: "Kontakt med kliniken",
+    contact: [
+      "Vid frågor eller funderingar under läkningsperioden ber vi er kontakta kliniken via e-post på kontakt@specialklinik.dk. Vi strävar efter att besvara alla förfrågningar inom några timmar.",
+      "Vid akuta problem — inklusive ihållande blödning, betydande smärta, svårigheter att kasta vatten eller andra förhållanden som kräver akut bedömning — ber vi er kontakta kliniken per telefon på 20 76 35 16. Om kliniken inte kan nås och situationen bedöms som akut utanför öppettiderna ska ni kontakta jourläkaren (vagtlæge).",
+    ],
+  },
 } as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -319,11 +452,16 @@ const META = {
     description:
       "Information about the Circumplast® Ring method: why it is better than Plastibell, the procedure, aftercare, normal reactions and complications.",
   },
+  sv: {
+    title: "Omskärelse med ringmetoden - Specialklinik Taastrup",
+    description:
+      "Information om Circumplast® ringmetoden: varför den är bättre än Plastibell, ingreppet, eftervård, normala reaktioner och komplikationer.",
+  },
 } as const;
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/omskaering-med-ringmetoden");
-  const m = locale === "en" ? META.en : META.da;
+  const m = locale === "en" ? META.en : locale === "sv" ? META.sv : META.da;
   if (!loaderData) return [{ title: m.title }];
 
   const { siteUrl } = loaderData;
@@ -349,7 +487,7 @@ export default function OmskaeringRingmetoden({ loaderData }: Route.ComponentPro
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = locale === "en" ? COPY.en : locale === "sv" ? COPY.sv : COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">

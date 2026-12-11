@@ -17,7 +17,7 @@ import {
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
 import { buildAltLinks, buildMeta, buildWebsiteJsonLd, localeUrl, SITE_URL } from "~/lib/seo";
-import { localeFromPath, OG_LOCALE } from "~/lib/i18n";
+import { localeFromPath, OG_LOCALE, pick } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -213,6 +213,100 @@ const COPY = {
       "For acute problems — including persistent bleeding, significant pain, difficulty passing urine or other conditions requiring urgent assessment — please contact the clinic by phone on 20 76 35 16. If the clinic cannot be reached and the situation is deemed acute outside opening hours, contact the on-call doctor (vagtlægen).",
     ],
   },
+  sv: {
+    heroEyebrow: "Klassisk metod",
+    heroLine1: "Omskärelse med den",
+    heroLine2: "klassiska metoden.",
+    heroBody:
+      "Den här sidan beskriver hur omskärelse med den klassiska metoden går till, vad ni kan förvänta er efter omskärelsen och vilka försiktighetsåtgärder som gäller.",
+    introP1:
+      "Omskärelse med den klassiska metoden i lokalbedövning erbjuds barn i åldern 6 – 11 år och kostar 3.500 kr. (danska kronor) inkl. lagstadgad patientförsäkring. Förhuden avlägsnas med kirurgiska instrument och hudens inre och yttre blad sys ihop med självupplösande tråd. Stygnen behöver inte tas bort — trådarna löses upp och absorberas i vävnaden under cirka 3 – 4 veckor.",
+    introP2:
+      "Lokalbedövningen anläggs genom två instickställen runt penis, så att barnet inte känner smärta under ingreppet. Är barnet under 6 år utförs omskärelsen under full narkos i stället.",
+    infoSticker: "Viktig information",
+    infoBody:
+      "Det är en förutsättning att ert barn involveras i beslutet i den utsträckning hans mognad tillåter, och att han kan samarbeta för att ingreppet ska kunna utföras i lokalbedövning.",
+    imageAlt: "Kliniska ramar för behandling",
+    procEyebrow: "Förloppet",
+    procTitle: "Steg för steg",
+    procedure: [
+      {
+        num: "01",
+        title: "Bedövning",
+        body: "Barnet bedövas med lokalbedövning genom två instickställen runt penis. Bedövningen tar kort tid att anlägga men kan vara obehaglig. Sockervatten på nappflaska verkar lugnande. Man väntar cirka 15 minuter tills full effekt har uppnåtts.",
+      },
+      {
+        num: "02",
+        title: "Ingreppet",
+        body: "Under sterila förhållanden lossas huden runt ollonet (glans penis), förhuden avlägsnas med kirurgiska instrument och hudens inre och yttre blad sys ihop med självupplösande tråd. Förbandet ska vanligtvis sitta kvar i 24 timmar.",
+      },
+    ],
+    precautionsEyebrow: "Försiktighetsåtgärder",
+    precautionsTitle: "Efter omskärelsen",
+    precautions: [
+      "Smärtlindring: Panodil Junior 24 mg/ml — 0,5 ml per kg kroppsvikt var 6:e timme i 3 dagar, därefter vid behov.",
+      "Se till att barnet kastar vatten inom 6-8 timmar efter ingreppet.",
+      "Hygien: skölj området försiktigt med handdusch två gånger dagligen innan ni smörjer med Fucidin.",
+      "Fucidin® salva 2 % när såret är torrt: smörj ett tunt lager morgon och kväll i 7 dagar på sårområdet. Dra inte i stygnen. Kliniken utfärdar ett elektroniskt recept.",
+    ],
+    precautionsCallout:
+      "Efter cirka 24 timmar ska förbandet mjukas upp under rinnande vatten och tas bort. Det kan klibba lite — lossa det eventuellt med koksaltlösning eller lite babyolja. Ni kan även använda klorhexidinpuder 1 – 2 gånger dagligen (receptfritt på apoteket), men inte samtidigt med Fucidin-salvan — använd det vid andra tidpunkter på dagen.",
+    painEyebrow: "Det första dygnet",
+    painTitle: "Smärta och blödning",
+    pain: [
+      "Bedövningen avtar normalt efter 1-2 timmar. Det är helt normalt att barnet har smärta efter omskärelsen — vanligtvis mest uttalad på operationsdagen och de första dagarna, varefter den gradvis avtar i takt med läkningen.",
+      "Var uppmärksam på blödning från operationsområdet. Lätt småblödning genom hela läkningsperioden är normalt. Vid ihållande sivande eller egentlig blödning ska ni kontakta kliniken. Vid akut eller kraftig blödning kontaktas kliniken per telefon — och om kliniken inte kan nås utanför öppettiderna ska ni kontakta jourläkaren (vagtlægen).",
+    ],
+    activityEyebrow: "Ro att läka",
+    activityTitle: "Aktivitet och vila",
+    activity: [
+      "De första två dagarna ska barnet hålla sängen. Det är tillåtet att gå försiktigt på toaletten, men all annan aktivitet bör undvikas.",
+      "De följande dagarna — fram till att såret har läkt — får barnet gå försiktigt omkring i hemmet, men ska vila i sängen större delen av dagen och undvika onödig rörelse.",
+      "Fysisk aktivitet som fotboll, sport, studsmattehoppning och liknande ska undvikas i 3 veckor. Detsamma gäller simhall, bad i hav eller sjö samt andra aktiviteter där operationsområdet utsätts för vatten.",
+      "Barnet bör hållas hemma från skola eller förskola i cirka 2 veckor.",
+    ],
+    reactionsEyebrow: "Normala reaktioner",
+    reactionsTitle: "Inflammation, beläggningar och läkning",
+    inflammation: [
+      "Måttlig svullnad, rodnad och missfärgning av huden är vanligtvis mest uttalad de första dagarna och avtar gradvis. Svullnaden kan variera genom hela läkningsperioden.",
+      "Sårbeläggningar: vita eller gulaktiga beläggningar på penishuvudet (glans) och fibrinbeläggningar runt såret och stygnen är normalt. De ska inte avlägsnas och försvinner av sig själva inom en till två veckor.",
+      "Lätt blåaktig eller mörkare missfärgning runt instickställena och på penis undersida, mellan penis och pungen, är normalt och försvinner gradvis.",
+      "Den normala läkningstiden är cirka 2 veckor. Lätt svullnad kan kvarstå i upp till 3-4 veckor, och det slutliga kosmetiska resultatet kan först bedömas efter cirka 6 veckor.",
+    ],
+    infectionEyebrow: "Var uppmärksam",
+    infectionTitle: "Tecken på infektion",
+    infectionIntro:
+      "Infektion efter omskärelse är sällsynt men kan förekomma. Kontakta kliniken om ni märker ett eller flera av följande:",
+    infectionSigns: [
+      "Uttalad svullnad",
+      "Tilltagande rodnad eller värme",
+      "Var eller gulaktigt sekret från såret",
+      "Feber",
+      "Påverkat allmäntillstånd",
+      "Svårigheter att kasta vatten",
+    ],
+    infectionCallout:
+      "Vid misstanke om infektion ber vi er kontakta kliniken via e-post. Vid påverkat allmäntillstånd eller andra akuta symtom kontaktas kliniken per telefon.",
+    hiddenEyebrow: "Efter att omskärelsen har läkt",
+    hiddenTitle: "Dold penis (fettkudde)",
+    hiddenIntro: [
+      "Hos vissa spädbarn och småbarn finns en naturlig fettkudde över blygdbenet som kan få penis att se kortare ut eller delvis dold. Det kan innebära att huden runt penis täcker en del av penishuvudet, och vissa föräldrar upplever därför att det ser ut som om barnet inte är omskuret.",
+      "När såret har läkt (cirka en vecka efter ingreppet) rekommenderas följande för att förebygga sammanväxningar (adherenser) mellan huden och penishuvudet:",
+    ],
+    hiddenPenis: [
+      "Dra regelbundet tillbaka huden försiktigt i den mån den täcker penishuvudet.",
+      "Smörj med en fet kräm eller vaselin mellan huden och kanten av penishuvudet.",
+    ],
+    hiddenOutro: [
+      "Hos vissa barn kan penis vara delvis dold i fettkudden i månader till år. Det är en normal anatomisk variation och inte en komplikation till omskärelsen. Håll området rent regelbundet och förebygg sammanväxningar genom att hålla huden rörlig runt penishuvudet. I takt med att barnet växer blir penis vanligtvis mer synlig.",
+    ],
+    contactEyebrow: "Frågor under läkningsperioden",
+    contactTitle: "Kontakt med kliniken",
+    contact: [
+      "Vid frågor eller funderingar under läkningsperioden ber vi er kontakta kliniken via e-post på kontakt@specialklinik.dk. Vi strävar efter att besvara alla förfrågningar inom några timmar.",
+      "Vid akuta problem — inklusive ihållande blödning, betydande smärta, svårigheter att kasta vatten eller andra förhållanden som kräver akut bedömning — ber vi er kontakta kliniken per telefon på 20 76 35 16. Om kliniken inte kan nås och situationen bedöms som akut utanför öppettiderna ska ni kontakta jourläkaren (vagtlægen).",
+    ],
+  },
 } as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -231,11 +325,16 @@ const META = {
     description:
       "Information about circumcision with the classic method: anaesthesia, procedure, aftercare, activity and rest, normal reactions and complications.",
   },
+  sv: {
+    title: "Omskärelse med klassisk metod - Specialklinik Taastrup",
+    description:
+      "Information om omskärelse med den klassiska metoden: bedövning, ingreppet, eftervård, aktivitet och vila, normala reaktioner och komplikationer.",
+  },
 } as const;
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/omskaering-med-klassisk-metode");
-  const m = locale === "en" ? META.en : META.da;
+  const m = locale === "en" ? META.en : locale === "sv" ? META.sv : META.da;
   if (!loaderData) return [{ title: m.title }];
 
   const { siteUrl } = loaderData;
@@ -261,7 +360,7 @@ export default function OmskaeringKlassisk({ loaderData }: Route.ComponentProps)
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = locale === "en" ? COPY.en : locale === "sv" ? COPY.sv : COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">

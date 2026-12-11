@@ -3,7 +3,7 @@ import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
 import { AccordionList } from "~/components/shared/AccordionList";
 import { frontpageFaq } from "~/lib/faq";
-import { localeFromPath, localizedHref } from "~/lib/i18n";
+import { localeFromPath, localizedHref, pick } from "~/lib/i18n";
 
 const T = {
   da: {
@@ -24,11 +24,20 @@ const T = {
     all: "See all questions",
     imgAlt: "Specialklinik Taastrup — the clinic's premises",
   },
+  sv: {
+    sticker: "Frågor & svar",
+    h2a: "Tydliga svar",
+    h2b: "när ni behöver dem.",
+    lead:
+      "Vi har samlat de frågor som föräldrar oftast ställer oss — om smärtlindring, förberedelse, efterbehandling och läkning.",
+    all: "Se alla frågor",
+    imgAlt: "Specialklinik Taastrup — klinikens lokaler",
+  },
 } as const;
 
 export function FaqTeaser() {
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? T.en : T.da;
+  const t = locale === "en" ? T.en : locale === "sv" ? T.sv : T.da;
   const faq = frontpageFaq(locale);
 
   return (
