@@ -95,6 +95,44 @@ const COPY = {
       },
     ],
   },
+  sv: {
+    heroEyebrow: "Omskärelse · Information & metoder",
+    heroHead1: "Rituell",
+    heroHead2: "pojkomskärelse.",
+    heroBody:
+      "Omskärelse är en årtusenden gammal sedvänja i många kulturer och religioner. Det kan finnas kulturella, religiösa eller medicinska skäl till att föräldrar väljer att låta sina pojkar omskäras.",
+    p1: "Omskärelse av pojkar är omdiskuterat. Styrelsen for Patientsikkerhed (den danska patientsäkerhetsmyndigheten) publicerade 2020 en omfattande rapport som belyser många aspekter av omskärelse, däribland gynnsamma hälsoeffekter samt en sammanställning av komplikationer vid omskärelse.",
+    p2: "Omskärelse av pojkar är laglig när den utförs av en auktoriserad läkare och i enlighet med gällande regler på området. Omskärelse är olaglig när den utförs av en icke-auktoriserad fackperson på en icke-registrerad klinik eller i privata hem.",
+    p3: "På Specialklinik Taastrup utförs omskärelse av pojkar med antingen ringmetoden eller den klassiska metoden.",
+    pullQuote:
+      "Säkerhet, trygghet och professionell behandling är alltid vår högsta prioritet.",
+    cardsEyebrow: "Metoder & förberedelse",
+    cardsHead1: "Läs mer om",
+    cardsHead2: "era möjligheter.",
+    readMore: "Läs mer",
+    cards: [
+      {
+        to: "/forberedelse-inden-omskaering",
+        title: "Förberedelse inför omskärelse",
+        desc: "Läs vad ni ska ta med och hur ni förbereder ert barn.",
+      },
+      {
+        to: "/omskaering-med-klassisk-metode",
+        title: "Klassisk metod",
+        desc: "Information om bedövning, procedur, efterförlopp och komplikationer.",
+      },
+      {
+        to: "/omskaering-med-ringmetoden",
+        title: "Ringmetoden",
+        desc: "Läs om Circumplast®, förlopp, läkning och försiktighetsåtgärder.",
+      },
+      {
+        to: "/omskaering-med-fuld-bedoevelse",
+        title: "Full narkos eller sedering",
+        desc: "Möjlighet till omskärelse under narkos för relevanta åldersgrupper.",
+      },
+    ],
+  },
 } as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -113,11 +151,16 @@ const META = {
     description:
       "Specialklinik Taastrup specialises in circumcision procedures in Denmark and offers our patients safe and effective treatment performed by experienced, licensed doctors and healthcare professionals. We offer several different procedures.",
   },
+  sv: {
+    title: "Omskärelse i Danmark | Professionella ingrepp hos Specialklinik Taastrup",
+    description:
+      "Specialklinik Taastrup är specialiserad på omskärelseingrepp i Danmark och erbjuder våra patienter en säker och effektiv behandling utförd av erfarna läkare och vårdpersonal. Vi erbjuder flera olika ingrepp.",
+  },
 } as const;
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/omskaering");
-  const m = locale === "en" ? META.en : META.da;
+  const m = META[locale] ?? META.da;
   if (!loaderData) return [{ title: m.title }];
 
   const { siteUrl } = loaderData;
@@ -143,7 +186,7 @@ export default function Omskaering({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = COPY[locale] ?? COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">

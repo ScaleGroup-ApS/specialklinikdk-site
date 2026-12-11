@@ -5,7 +5,7 @@ import { useLocation } from "react-router";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
 import { CountUp } from "~/components/motion/CountUp";
-import { localeFromPath } from "~/lib/i18n";
+import { localeFromPath, pick } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -52,11 +52,32 @@ const T = {
     lead:
       "We work according to the guidelines set out by the Danish Patient Safety Authority — and we take the time for every single family.",
   },
+  sv: {
+    stats: [
+      { value: "1000+", label: "Utförda omskärelser", emoji: "👶" },
+      { value: "10+", label: "År av klinisk erfarenhet", emoji: "🩺" },
+      { value: "4.9", label: "Genomsnittligt omdöme", emoji: "⭐" },
+    ],
+    marquee: [
+      "Styrelsen for Patientsikkerhed",
+      "Legitimerad läkare",
+      "Lagstadgad patientförsäkring",
+      "Ringmetoden — Circumplast®",
+      "Klassisk metod",
+      "Full narkos",
+      "Taastrup · Köpenhamn",
+    ],
+    h2a: "Klinisk erfarenhet,",
+    h2b: "dokumenterad",
+    h2c: "trygghet.",
+    lead:
+      "Vi arbetar efter de riktlinjer som Styrelsen for Patientsikkerhed har fastställt — och vi tar oss tid för varje enskild familj.",
+  },
 } as const;
 
 export function SocialProof() {
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? T.en : T.da;
+  const t = locale === "en" ? T.en : locale === "sv" ? T.sv : T.da;
 
   return (
     <section className="relative bg-white">

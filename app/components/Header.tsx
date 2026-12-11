@@ -55,7 +55,23 @@ const NAV: Record<Locale, NavItem[]> = {
     { title: "Prices", url: "/priser" },
     { title: "Contact", url: "/kontakt-os" },
   ],
-  sv: [],
+  sv: [
+    {
+      title: "Omskärelse",
+      url: "/omskaering",
+      children: [
+        { title: "Om omskärelse", url: "/omskaering" },
+        { title: "Ringmetoden", url: "/omskaering-med-ringmetoden" },
+        { title: "Klassisk metod", url: "/omskaering-med-klassisk-metode" },
+        { title: "Full narkos", url: "/omskaering-med-fuld-bedoevelse" },
+        { title: "Förberedelse", url: "/forberedelse-inden-omskaering" },
+      ],
+    },
+    { title: "Om oss", url: "/om-os" },
+    { title: "FAQ", url: "/faq" },
+    { title: "Priser", url: "/priser" },
+    { title: "Kontakt", url: "/kontakt-os" },
+  ],
 };
 
 const UI: Record<Locale, {
@@ -92,15 +108,15 @@ const UI: Record<Locale, {
     language: "Language",
   },
   sv: {
-    announce: "",
-    book: "",
-    contactClinic: "",
-    menu: "",
-    close: "",
-    openMenu: "",
-    closeMenu: "",
-    openSub: "",
-    language: "",
+    announce: "Besök även vår klinik i Brabrand →",
+    book: "Boka tid",
+    contactClinic: "Kontakta kliniken",
+    menu: "Meny",
+    close: "Stäng",
+    openMenu: "Öppna meny",
+    closeMenu: "Stäng meny",
+    openSub: "Öppna undermeny",
+    language: "Språk",
   },
 };
 

@@ -20,7 +20,7 @@ export const DEFAULT_LOCALE: Locale = "da";
 
 /** The locales we actually serve today. Swedish joins this list when its
  *  dictionaries land; until then it is a known type but not an active route. */
-export const ACTIVE_LOCALES: Locale[] = ["da", "en"];
+export const ACTIVE_LOCALES: Locale[] = ["da", "en", "sv"];
 
 const PREFIX: Record<Locale, string> = { da: "", en: "/en", sv: "/sv" };
 
@@ -109,11 +109,33 @@ export const EN_READY: ReadonlySet<string> = new Set<string>([
   // not surface them.
 ]);
 
+/** Which Danish pages already have a Swedish version. Same contract as
+ *  {@link EN_READY}: Swedish is translated page by page and reviewed before it
+ *  ships, so the switcher and localised nav only offer Swedish where the copy
+ *  actually exists. /kontakt-send and /tak-for-din-booking are intentionally
+ *  omitted for the same reason they are omitted from EN_READY. */
+export const SV_READY: ReadonlySet<string> = new Set<string>([
+  "/",
+  "/priser",
+  "/omskaering",
+  "/forberedelse-inden-omskaering",
+  "/omskaering-med-klassisk-metode",
+  "/omskaering-med-ringmetoden",
+  "/omskaering-med-fuld-bedoevelse",
+  "/om-os",
+  "/faq",
+  "/kontakt-os",
+  "/booking",
+  "/privatlivspolitik",
+  "/cookiepolitik",
+]);
+
 /** True if `danishPath` can be shown in `locale` today. Danish always; English
- *  only where {@link EN_READY} says so; Swedish not yet. */
+ *  only where {@link EN_READY} says so; Swedish only where {@link SV_READY} says so. */
 export function pageHasLocale(danishPath: string, locale: Locale): boolean {
   if (locale === "da") return true;
   if (locale === "en") return EN_READY.has(danishPath);
+  if (locale === "sv") return SV_READY.has(danishPath);
   return false;
 }
 

@@ -8,7 +8,7 @@
  */
 import type { Route } from "./+types/sitemap[.]xml";
 import { localeUrl, SITE_URL } from "~/lib/seo";
-import { ACTIVE_LOCALES, EN_READY, HTML_LANG, pageHasLocale } from "~/lib/i18n";
+import { ACTIVE_LOCALES, EN_READY, HTML_LANG, pageHasLocale, SV_READY } from "~/lib/i18n";
 
 /** Public routes with their sitemap priority. Keep in sync with app/routes.ts. */
 const ROUTES: Array<{ path: string; priority: string; changefreq: string }> = [
@@ -34,7 +34,7 @@ export async function loader(_args: Route.LoaderArgs) {
   for (const r of ROUTES) {
     const danishPath = r.path ? `/${r.path}` : "/";
 
-    // The language alternates this page offers (da always; en where ready),
+    // The language alternates this page offers (da always; en/sv where ready),
     // plus x-default → Danish. Shared by every language version of the page.
     const alternates = [
       ...ACTIVE_LOCALES.filter((l) => pageHasLocale(danishPath, l)).map(
@@ -53,6 +53,7 @@ ${alternates}
 
     urls.push(entry(localeUrl(danishPath, "da")));
     if (EN_READY.has(danishPath)) urls.push(entry(localeUrl(danishPath, "en")));
+    if (SV_READY.has(danishPath)) urls.push(entry(localeUrl(danishPath, "sv")));
   }
 
   const xml = [

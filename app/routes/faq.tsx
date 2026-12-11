@@ -12,7 +12,7 @@ import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
 import { buildAltLinks, buildMeta, buildWebsiteJsonLd, buildFaqJsonLd, localeUrl, SITE_URL } from "~/lib/seo";
 import { faqItems } from "~/lib/faq";
-import { localeFromPath, localizedHref, OG_LOCALE } from "~/lib/i18n";
+import { localeFromPath, localizedHref, OG_LOCALE, pick } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -28,9 +28,9 @@ const META = {
       "Find answers to all your questions about circumcision on our FAQ page. At Specialklinik Taastrup we specialise in circumcision procedures and have gathered a list of the most common questions our patients ask us. Learn more about the procedure, its benefits and drawbacks, and how to prepare for the operation.",
   },
   sv: {
-    title: "Omskærings-FAQ | Spørgsmål og svar om omskæring",
+    title: "Omskärelse-FAQ | Frågor och svar om omskärelse",
     description:
-      "Få svar på alle dine spørgsmål om omskæring på vores FAQ-side. Hos Specialklinik Taastrup er vi specialiserede i omskæringsprocedurer og har samlet en liste over de mest almindelige spørgsmål, som vores patienter stiller os. Lær mere om proceduren, dens fordele og ulemper, og hvordan man forbereder sig på operationen.",
+      "Få svar på alla dina frågor om omskärelse på vår FAQ-sida. Hos Specialklinik Taastrup är vi specialiserade på omskärelseprocedurer och har samlat en lista över de vanligaste frågorna som våra patienter ställer till oss. Lär dig mer om proceduren, dess för- och nackdelar, och hur man förbereder sig inför operationen.",
   },
 } as const;
 
@@ -53,6 +53,15 @@ const COPY = {
       "Here you will find answers to the most common questions about the clinic and our procedures. If you cannot find an answer to your question, you are always welcome to contact us.",
     contact: "Contact us",
   },
+  sv: {
+    heroEyebrow: "FAQ · Vanliga frågor",
+    heroHeadA: "Tydliga",
+    heroHeadB: "svar.",
+    questionsLabel: (n: number) => `${n} frågor`,
+    intro:
+      "Här hittar ni svar på de vanligaste frågorna om kliniken och våra procedurer. Om ni inte hittar svar på er fråga är ni alltid välkomna att kontakta oss.",
+    contact: "Kontakta oss",
+  },
 } as const;
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -62,7 +71,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/faq");
-  const m = META[locale] ?? META.da;
+  const m = locale === "en" ? META.en : locale === "sv" ? META.sv : META.da;
   if (!loaderData) return [{ title: m.title }];
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
@@ -86,7 +95,7 @@ export default function FAQ({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = locale === "en" ? COPY.en : locale === "sv" ? COPY.sv : COPY.da;
   const items = faqItems(locale);
 
   return (

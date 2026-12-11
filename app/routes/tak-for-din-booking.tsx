@@ -9,11 +9,11 @@ import { ContentSection } from "~/components/shared/ContentSection";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
 import { buildAltLinks, buildMeta, buildWebsiteJsonLd, localeUrl, SITE_URL } from "~/lib/seo";
-import { localeFromPath, OG_LOCALE, type Locale } from "~/lib/i18n";
+import { localeFromPath, OG_LOCALE, pick, type Locale } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const COPY: Record<"da" | "en", {
+const COPY: Record<"da" | "en" | "sv", {
   heroEyebrow: string;
   heroLine1: string;
   heroLine2: string;
@@ -48,6 +48,18 @@ const COPY: Record<"da" | "en", {
     questions: "If you have any questions beforehand, you are always welcome to contact us:",
     address: "Taastrup Hovedgade 80, 2. th, 2630 Taastrup",
   },
+  sv: {
+    heroEyebrow: "Bokning · Bekräftelse",
+    heroLine1: "Tack för din",
+    heroLine2: "bokning.",
+    heroBody:
+      "Tack för att du har bokat en tid hos Specialklinik Taastrup. Vi ser fram emot att ta emot dig och din familj.",
+    prepPre: "För att du ska kunna komma väl förberedd rekommenderar vi att du läser avsnittet ",
+    prepLink: "Förberedelse före omskärelse",
+    prepPost: " på vår webbplats innan din tid.",
+    questions: "Har du frågor innan dess är du alltid välkommen att kontakta oss:",
+    address: "Taastrup Hovedgade 80, 2. th, 2630 Taastrup",
+  },
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -66,11 +78,16 @@ const META = {
     description:
       "Thank you for booking an appointment at Specialklinik Taastrup. We look forward to welcoming you and your family.",
   },
+  sv: {
+    title: "Tack för din bokning | Specialklinik Taastrup",
+    description:
+      "Tack för att du har bokat en tid hos Specialklinik Taastrup. Vi ser fram emot att ta emot dig och din familj.",
+  },
 } as const;
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/tak-for-din-booking");
-  const m = locale === "en" ? META.en : META.da;
+  const m = locale === "en" ? META.en : locale === "sv" ? META.sv : META.da;
   if (!loaderData) return [{ title: m.title }];
 
   const { siteUrl } = loaderData;
@@ -97,7 +114,7 @@ export default function TakForDinBooking({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
   const locale: Locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = pick(COPY, locale);
 
   return (
     <div className="flex flex-col min-h-screen">

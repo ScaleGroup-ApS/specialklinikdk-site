@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { Link, useLocation } from "react-router";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
-import { localeFromPath, localizedHref } from "~/lib/i18n";
+import { localeFromPath, localizedHref, pick } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -41,12 +41,28 @@ const T = {
       { step: "Step 04", title: "Aftercare & follow-up", desc: "We go through the aftercare thoroughly, hand over written guidance and remain available by phone and email throughout the healing period." },
     ],
   },
+  sv: {
+    h2a: "Fyra lugna steg —",
+    h2b: "från första tanken till läkning.",
+    intro:
+      "Vi har byggt upp vårt förlopp kring det som föräldrar behöver: tid, tydlighet och klar uppföljning. Ni vet precis vad som ska hända — och när.",
+    outro:
+      "Är ni osäkra på förloppet eller vilken metod som passar ert barn? Skriv till oss — vi svarar alltid snabbt.",
+    book: "Boka tid",
+    write: "Skriv till kliniken",
+    steps: [
+      { step: "Steg 01", title: "Bokning & förberedelse", desc: "Boka er tid online. Vi skickar tydliga riktlinjer för hur ni förbereder ert barn inför besöket." },
+      { step: "Steg 02", title: "Samtal på kliniken", desc: "Vid ankomst tar vi ett lugnt samtal, svarar på frågor och förbereder smärtlindringen, så att ni känner er trygga och välinformerade inför ingreppet." },
+      { step: "Steg 03", title: "Ingreppet", desc: "Den legitimerade läkaren utför ingreppet skonsamt, vanligtvis på några minuter. Ni är välkomna att vara närvarande eller vänta i ett angränsande rum." },
+      { step: "Steg 04", title: "Efterförlopp & uppföljning", desc: "Vi går igenom efterbehandlingen noggrant, lämnar ut skriftlig vägledning och finns tillgängliga via telefon och mejl under hela läkningsförloppet." },
+    ],
+  },
 } as const;
 
 export function ProcessTimeline() {
   const ref = useRef<HTMLDivElement>(null);
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? T.en : T.da;
+  const t = locale === "en" ? T.en : locale === "sv" ? T.sv : T.da;
   const L = (p: string) => localizedHref(p, locale);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 80%", "end 20%"] });
   const lineScale = useTransform(scrollYProgress, [0, 1], [0, 1]);

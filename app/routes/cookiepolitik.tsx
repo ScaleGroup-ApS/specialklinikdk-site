@@ -57,6 +57,28 @@ const COPY = {
     contactBefore: "If you have questions about our cookie policy, you can contact us at ",
     contactAfter: ".",
   },
+  sv: {
+    eyebrow: "Juridiskt · Cookiepolicy",
+    headline: "Cookiepolicy",
+    whatTitle: "Vad är cookies?",
+    whatBody:
+      "Den här webbplatsen använder cookies. En cookie är en liten textfil som lagras på din dator, mobil eller surfplatta för att känna igen enheten, komma ihåg inställningar, föra statistik och förbättra användarupplevelsen.",
+    useTitle: "Vad använder vi cookies till?",
+    useItems: [
+      "Att få webbplatsen att fungera tekniskt.",
+      "Att komma ihåg dina preferenser.",
+      "Att analysera trafik och användningsmönster.",
+      "Att förbättra innehåll och användarupplevelse.",
+    ],
+    deleteTitle: "Radera eller blockera cookies",
+    deleteBody:
+      "Du kan när som helst radera eller blockera cookies i din webbläsare. Om du blockerar cookies kan vissa funktioner på webbplatsen fungera sämre.",
+    guideBefore: "Vägledning finns här: ",
+    reopenButton: "Öppna cookieinställningar igen",
+    contactTitle: "Kontakt",
+    contactBefore: "Om du har frågor om vår cookiepolicy kan du kontakta oss på ",
+    contactAfter: ".",
+  },
 } as const;
 
 const META = {
@@ -70,6 +92,11 @@ const META = {
     description:
       "Read how we use cookies, which types are used, and how you can delete or block them.",
   },
+  sv: {
+    title: "Cookiepolicy - Specialklinik Taastrup",
+    description:
+      "Läs hur vi använder cookies, vilka typer som används och hur du kan radera eller blockera dem.",
+  },
 } as const;
 
 export async function loader({ request }: { request: Request }) {
@@ -79,7 +106,7 @@ export async function loader({ request }: { request: Request }) {
 
 export function meta({ loaderData, location }: { loaderData?: { siteUrl: string }; location?: { pathname: string } }) {
   const locale = localeFromPath(location?.pathname ?? "/cookiepolitik");
-  const m = locale === "en" ? META.en : META.da;
+  const m = locale === "en" ? META.en : locale === "sv" ? META.sv : META.da;
   if (!loaderData) return [{ title: m.title }];
 
   const { siteUrl } = loaderData;
@@ -105,7 +132,7 @@ export default function Cookiepolitik({ loaderData }: { loaderData: { siteUrl: s
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = locale === "en" ? COPY.en : locale === "sv" ? COPY.sv : COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">
