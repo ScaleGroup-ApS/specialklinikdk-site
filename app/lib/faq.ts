@@ -137,3 +137,38 @@ export const FAQ_ITEMS: FaqItem[] = [
 
 /** First N items for the front-page teaser (same answers as the FAQ page). */
 export const FRONTPAGE_FAQ: FaqItem[] = FAQ_ITEMS.slice(0, 4);
+
+// English — the four front-page teaser items. The full FAQ page's English
+// translation (all items) is a follow-up; these ship with the home page.
+export const FRONTPAGE_FAQ_EN: FaqItem[] = [
+  {
+    q: "When is the best age for circumcision?",
+    blocks: [
+      { type: "p", text: "We recommend that circumcision is performed early — ideally when the child is between 2 and 8 weeks old. At this age the procedure is gentlest, healing is faster, and experience shows that the infant feels less pain." },
+      { type: "p", text: "As the child grows and becomes more active, the procedure can become more complicated. It is not impossible to circumcise an older child, but we always recommend acting early." },
+    ],
+  },
+  {
+    q: "How long does the procedure itself take?",
+    blocks: [
+      { type: "p", text: "The surgical procedure itself is quickly over. With the ring method it typically takes 5–7 minutes, while the classic method takes about 10–15 minutes." },
+      { type: "p", text: "Expect to be at the clinic for about 30 minutes in total, as time is set aside for an initial conversation, preparing the child, and calm observation after the procedure." },
+    ],
+  },
+  {
+    q: "What risks are associated with circumcision?",
+    blocks: [
+      { type: "p", text: "Circumcision is a well-documented and safe procedure when performed correctly. The most common complications are minor bleeding and infection, both of which are rare and usually easy to treat. Serious complications occur very rarely." },
+      { type: "p", text: "The clinic always gives thorough guidance on what to watch for after the procedure, and we are available if you have questions or concerns during the healing period." },
+    ],
+  },
+  {
+    q: "Which surgical method do you use?",
+    a: "We use two methods depending on the child's age. For children under 2 years we use the ring method (Circumplast®), which is gentle and suited to the youngest. For children over 2 years we use the classic method.",
+  },
+];
+
+/** Front-page FAQ items for a locale (English only where translated). */
+export function frontpageFaq(locale: "da" | "en" | "sv"): FaqItem[] {
+  return locale === "en" ? FRONTPAGE_FAQ_EN : FRONTPAGE_FAQ;
+}

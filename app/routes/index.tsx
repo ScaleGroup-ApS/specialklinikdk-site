@@ -12,7 +12,8 @@ import { ProcessTimeline } from "~/components/home/ProcessTimeline";
 import { ReviewsSlider } from "~/components/ReviewsSlider";
 import { FaqTeaser } from "~/components/home/FaqTeaser";
 import { CtaBand } from "~/components/home/CtaBand";
-import { buildMeta, buildWebsiteJsonLd, SITE_URL } from "~/lib/seo";
+import { buildAltLinks, buildMeta, buildWebsiteJsonLd, localeUrl, SITE_URL } from "~/lib/seo";
+import { localeFromPath, OG_LOCALE } from "~/lib/i18n";
 
 // ── Loader ───────────────────────────────────────────────────────────────────
 
@@ -23,25 +24,40 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 // ── Meta ─────────────────────────────────────────────────────────────────────
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: "Specialklinik Taastrup | Professionel omskæring i trygge rammer" }];
+const META = {
+  da: {
+    title: "Specialklinik Taastrup | Professionel omskæring i trygge rammer",
+    description:
+      "Hos Specialklinik Taastrup tilbyder vi professionelle omskæringsprocedurer udført af erfarne læger og sundhedsprofessionelle. Vi er specialiserede i omskæringsbehandlinger og sørger altid for at give vores patienter en sikker og effektiv behandling.",
+  },
+  en: {
+    title: "Specialklinik Taastrup | Professional circumcision in safe surroundings",
+    description:
+      "At Specialklinik Taastrup we offer professional circumcision performed by experienced, licensed doctors and healthcare professionals. We specialise in circumcision and always ensure our patients a safe and effective treatment.",
+  },
+} as const;
+
+export function meta({ loaderData, location }: Route.MetaArgs) {
+  const locale = localeFromPath(location?.pathname ?? "/");
+  const m = locale === "en" ? META.en : META.da;
+  if (!loaderData) return [{ title: m.title }];
 
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
-  const description =
-    "Hos Specialklinik Taastrup tilbyder vi professionelle omskæringsprocedurer udført af erfarne læger og sundhedsprofessionelle. Vi er specialiserede i omskæringsbehandlinger og sørger altid for at give vores patienter en sikker og effektiv behandling.";
+  const pageUrl = localeUrl("/", locale);
 
   return [
     ...buildMeta({
-      title: "Specialklinik Taastrup | Professionel omskæring i trygge rammer",
-      description,
-      url: siteUrl,
+      title: m.title,
+      description: m.description,
+      url: pageUrl,
       siteName,
       siteUrl,
       type: "website",
-      locale: "da_DK",
+      locale: OG_LOCALE[locale],
     }),
-    { tagName: "link", rel: "canonical", href: siteUrl },
+    { tagName: "link", rel: "canonical", href: pageUrl },
+    ...buildAltLinks("/"),
   ];
 }
 

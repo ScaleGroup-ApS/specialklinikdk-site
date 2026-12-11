@@ -11,6 +11,42 @@
  */
 export const SITE_URL = "https://specialklinik.dk";
 
+import { ACTIVE_LOCALES, HTML_LANG, localizePath } from "./i18n";
+
+/**
+ * hreflang alternates for a page, keyed off its canonical Danish path
+ * (`/priser`, `/` for the home page, …). Emits one `alternate` per active
+ * locale plus `x-default` → Danish, which is what tells Google the Danish URL
+ * is the fallback for unmatched languages. Returns link descriptors for React
+ * Router's `meta` export; the route adds its own `canonical` separately so the
+ * existing Danish canonicals stay exactly as they were.
+ */
+export function localeUrl(danishPath: string, locale: "da" | "en" | "sv"): string {
+  // No page path ends in a slash, so trimming a trailing one only normalises
+  // the home page ("/" → "") — keeping the Danish home canonical exactly
+  // `https://specialklinik.dk`, unchanged.
+  return (SITE_URL + localizePath(danishPath, locale)).replace(/\/+$/, "");
+}
+
+export function buildAltLinks(danishPath: string) {
+  // The key must be lowercase `hreflang` — React Router renders meta `link`
+  // descriptor keys verbatim, so `hrefLang` would ship an attribute Google does
+  // not recognise.
+  const links = ACTIVE_LOCALES.map((l) => ({
+    tagName: "link" as const,
+    rel: "alternate",
+    hreflang: HTML_LANG[l],
+    href: localeUrl(danishPath, l),
+  }));
+  links.push({
+    tagName: "link" as const,
+    rel: "alternate",
+    hreflang: "x-default",
+    href: localeUrl(danishPath, "da"),
+  });
+  return links;
+}
+
 interface SeoOptions {
   title: string;
   description?: string;
