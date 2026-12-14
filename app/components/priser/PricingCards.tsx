@@ -31,6 +31,7 @@ type Content = {
   importantInfo: string[];
   outro: string;
   writeClinic: string;
+  currencyNote?: string;
   tiers: Tier[];
 };
 
@@ -103,6 +104,7 @@ const T: Record<Locale, Content> = {
     outro:
       "Osäkra på vad som är bäst för ert barn? Kontakta kliniken för individuell rådgivning innan ni bokar.",
     writeClinic: "Skriv till kliniken",
+    currencyNote: "Alla priser anges i danska kronor (DKK).",
     tiers: [
       { ageGroup: "0 – 6 månader", method: "Ringmetoden", description: "Skonsam, suturfri metod med förutsägbar läkning. Idealisk för nyfödda och spädbarn.", price: "2.500", unit: "kr. · inkl. försäkring", bookOnline: true },
       { ageGroup: "6 – 18 månader", method: "Ringmetoden", description: "Samma tillvägagångssätt med extra tid och anpassning. Lokalbedövning och lugnande vid behov.", price: "3.000", unit: "kr. · inkl. försäkring", bookOnline: true },
@@ -200,6 +202,10 @@ export function PricingCards() {
             <p className="text-[15px] leading-[1.8] text-[color:var(--color-text-muted)]">{c.intro}</p>
           </div>
         </div>
+
+        {c.currencyNote && (
+          <p className="mb-6 text-[13px] uppercase tracking-[0.22em] text-[color:var(--color-text-muted)]">{c.currencyNote}</p>
+        )}
 
         <div className="border-t border-[color:var(--color-border)]">
           {c.tiers.map((t, i) => (
