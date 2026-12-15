@@ -21,6 +21,13 @@ const CC_UI = {
     failed: "The verification could not be loaded.",
     retry: "Try again",
   },
+  sv: {
+    confirm: "Bekräfta att du inte är en robot.",
+    noscript:
+      "Aktivera JavaScript för att skicka formuläret, eller kontakta oss via telefon eller e-post.",
+    failed: "Kontrollen kunde inte läsas in.",
+    retry: "Försök igen",
+  },
 } as const;
 
 type TurnstileApi = {
@@ -80,7 +87,8 @@ export function ContactChallenge({
   onToken,
   onHoneypot,
 }: Props) {
-  const cc = localeFromPath(useLocation().pathname) === "en" ? CC_UI.en : CC_UI.da;
+  const ccLocale = localeFromPath(useLocation().pathname);
+  const cc = ccLocale === "en" ? CC_UI.en : ccLocale === "sv" ? CC_UI.sv : CC_UI.da;
   const holder = useRef<HTMLDivElement>(null);
   const callback = useRef(onToken);
   callback.current = onToken;

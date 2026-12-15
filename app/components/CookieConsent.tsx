@@ -41,6 +41,24 @@ const UI = {
     settings: "Settings",
     rejectNonEssential: "Reject non-essential",
   },
+  sv: {
+    reopenAria: "Öppna cookieinställningar",
+    dialogAria: "Cookiesamtycke",
+    title: "Vi använder cookies",
+    body1: "Vi använder cookies för att få webbplatsen att fungera, för statistik och för marknadsföring. Du kan läsa mer i vår ",
+    policyLink: "cookiepolicy",
+    body2: ".",
+    necessaryName: "Nödvändiga",
+    necessaryDesc: " — krävs för att webbplatsen ska fungera. Kan inte väljas bort.",
+    statisticsName: "Statistik",
+    statisticsDesc: " — hjälper oss att förstå hur webbplatsen används (Google Analytics, Matomo).",
+    marketingName: "Marknadsföring",
+    marketingDesc: " — används för att mäta effekten av annonser (Google Ads).",
+    acceptAll: "Acceptera alla",
+    saveChoice: "Spara val",
+    settings: "Inställningar",
+    rejectNonEssential: "Avvisa icke-nödvändiga",
+  },
 } as const;
 
 declare global {
@@ -112,7 +130,7 @@ export function openCookieSettings() {
 
 export function CookieConsent() {
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? UI.en : UI.da;
+  const t = locale === "en" ? UI.en : locale === "sv" ? UI.sv : UI.da;
   const [visible, setVisible] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [hasConsent, setHasConsent] = useState(false);

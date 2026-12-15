@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Link, useLocation } from "react-router";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
-import { localeFromPath, localizedHref } from "~/lib/i18n";
+import { localeFromPath, localizedHref, pick } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -44,11 +44,24 @@ const T = {
       { index: "04", title: "Preparation", tagline: "Before you arrive", description: "A practical guide with everything you as parents need to be aware of before the appointment — so the day is as calm as possible for you and your child.", age: "For parents", ageLabel: "Guide", href: "/forberedelse-inden-omskaering" },
     ] as Method[],
   },
+  sv: {
+    h2a: "Valet av metod",
+    h2b: "anpassas efter ert barn.",
+    intro:
+      "Vi använder de metoder som är bäst dokumenterade och mest skonsamma för den aktuella åldersgruppen — och vi rådger er om det rätta valet i ett ärligt, klargörande samtal.",
+    readMore: "Läs mer",
+    methods: [
+      { index: "01", title: "Ringmetoden", tagline: "Skonsam för nyfödda och spädbarn", description: "Circumplast® används för de minsta barnen. En särskilt skonsam, suturfri metod som ger förutsägbar läkning och minimal efterbehandling.", age: "0–18 mån.", ageLabel: "Ålder", href: "/omskaering-med-ringmetoden" },
+      { index: "02", title: "Klassisk metod", tagline: "Erfaren, precis, väl beprövad", description: "Vårt föredragna tillvägagångssätt för större barn. Ingreppet utförs skonsamt under lokalbedövning med fokus på precision och ett lugnt förlopp.", age: "6–11 år", ageLabel: "Ålder", href: "/omskaering-med-klassisk-metode" },
+      { index: "03", title: "Full narkos", tagline: "För de mellanstora barnen", description: "För pojkar i den åldersgrupp där lokalbedövning inte är lämplig erbjuder vi omskärelse under full narkos i trygga lokaler.", age: "2–11 år", ageLabel: "Ålder", href: "/omskaering-med-fuld-bedoevelse" },
+      { index: "04", title: "Förberedelse", tagline: "Innan ni kommer", description: "En praktisk guide med allt som ni som föräldrar bör vara uppmärksamma på inför besöket — så att dagen blir så lugn som möjligt för er och barnet.", age: "För föräldrar", ageLabel: "Guide", href: "/forberedelse-inden-omskaering" },
+    ] as Method[],
+  },
 } as const;
 
 export function ServicesSection() {
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? T.en : T.da;
+  const t = locale === "en" ? T.en : locale === "sv" ? T.sv : T.da;
   const L = (p: string) => localizedHref(p, locale);
 
   return (

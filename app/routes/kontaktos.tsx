@@ -13,7 +13,7 @@ import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
 import { MagneticButton } from "~/components/motion/MagneticButton";
 import { buildAltLinks, buildMeta, buildWebsiteJsonLd, localeUrl, SITE_URL } from "~/lib/seo";
-import { localeFromPath, OG_LOCALE } from "~/lib/i18n";
+import { localeFromPath, localizePath, OG_LOCALE, pick } from "~/lib/i18n";
 import type { action as kontaktSendAction } from "./kontakt-send";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -162,6 +162,76 @@ const COPY = {
       "Taastrup S-train station is about 450 metres from the clinic. There is free parking in front of the clinic.",
     mapTitle: "Map of Specialklinik Taastrup",
   },
+  sv: {
+    metaTitle: "Kontakta Specialklinik Taastrup | Få svar på dina frågor om omskärelse",
+    metaDesc:
+      "Har du frågor om omskärelse, eller vill du boka en tid för en professionell omskärelseprocedur? Kontakta Specialklinik Taastrup idag. Vi erbjuder våra patienter en säker och effektiv behandling, utförd av erfarna läkare.",
+    heroEyebrow: "Kontakt · Vi är redo att hjälpa",
+    heroWord1: "Kontakta",
+    heroWord2: "kliniken.",
+    heroBody:
+      "Vi finns här för att hjälpa er med frågor om omskärelse, bokning och förberedelse. Vårt team ger er tydlig information och stöd genom hela förloppet.",
+    quickContact: "Snabb kontakt",
+    emailLabel: "E-post",
+    addressLabel: "Adress",
+    writeEmail: "Skriv e-post",
+    acutePhoneLabel: "Akuttelefon",
+    acuteNote:
+      "Endast akuta ärenden efter omskärelse – övriga frågor ber vi er skicka via e-post.",
+    clinicImgAlt: "Specialklinik Taastrup kliniklokaler",
+    formEyebrow: "Kontaktformulär",
+    formH1a: "Skicka oss ett",
+    formH1b: "meddelande.",
+    formIntro:
+      "Skriv till oss om omskärelse, priser eller förberedelse — vi läser varje meddelande personligen och återkommer med ett tydligt, konkret svar. Det tar under en minut att fylla i.",
+    trustPoints: [
+      {
+        title: "Svar inom 24 timmar",
+        body: "På vardagar återkommer vi samma eller nästa dag.",
+      },
+      {
+        title: "Förtroligt och diskret",
+        body: "Dina uppgifter behandlas GDPR-säkert och delas aldrig.",
+      },
+      {
+        title: "Helt utan förpliktelser",
+        body: "Ställ frågor fritt — du binder dig inte till något.",
+      },
+    ],
+    ratingBold: "4.9 / 5",
+    ratingRest: " i betyg · 1000+ familjer har valt Specialklinik Taastrup",
+    required1: "Fält markerade med",
+    required2: "är obligatoriska.",
+    nameLabel: "Fullständigt namn",
+    namePlaceholder: "T.ex. Sara Hansen",
+    phoneLabel: "Telefon",
+    phonePlaceholder: "T.ex. 20 76 35 16",
+    emailFieldLabel: "E-post",
+    emailPlaceholder: "din@email.se",
+    topicLabel: "Vad gäller det?",
+    topicPlaceholder: "Välj ett ämne (valfritt)",
+    topics: [
+      "Boka en tid för omskärelse",
+      "Frågor om priser",
+      "Frågor om metod eller bedövning",
+      "Förberedelse och efterförlopp",
+      "Övrigt",
+    ],
+    messageLabel: "Meddelande",
+    messagePlaceholder:
+      "Skriv gärna din fråga eller önskad tid, så kan vi svara exakt.",
+    successMsg: "Tack för ditt meddelande! Vi återkommer till dig så snart som möjligt.",
+    genericError: "Ett fel uppstod. Försök igen.",
+    sending: "Skickar...",
+    sendBtn: "Skicka meddelande",
+    privacyNote:
+      "Vi svarar vanligtvis inom 24 timmar. Dina uppgifter behandlas förtroligt och delas aldrig med tredje part.",
+    mapEyebrow: "Hitta kliniken",
+    mapHeading: "Karta & vägbeskrivning",
+    mapBody:
+      "Taastrup S-tågsstation ligger cirka 450 meter från kliniken. Det finns gratis parkering framför kliniken.",
+    mapTitle: "Karta över Specialklinik Taastrup",
+  },
 } as const;
 
 // The contact action returns Danish error strings (it has no locale context and
@@ -175,6 +245,15 @@ const DA_TO_EN_ERRORS: Record<string, string> = {
     "Please confirm that you are not a robot and try again.",
 };
 
+// Swedish equivalents of the server's Danish error strings — same purpose as
+// DA_TO_EN_ERRORS. The server keys are never changed.
+const DA_TO_SV_ERRORS: Record<string, string> = {
+  "Udfyld venligst navn og email.": "Fyll i ditt namn och din e-post.",
+  "Beskeden kunne ikke sendes. Prøv igen.": "Meddelandet kunde inte skickas. Försök igen.",
+  "Bekræft venligst, at du ikke er en robot, og prøv igen.":
+    "Bekräfta att du inte är en robot och försök igen.",
+};
+
 export async function loader({ request }: Route.LoaderArgs) {
   const siteUrl = SITE_URL;
   return { siteUrl };
@@ -182,7 +261,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/kontakt-os");
-  const m = locale === "en" ? COPY.en : COPY.da;
+  const m = locale === "en" ? COPY.en : locale === "sv" ? COPY.sv : COPY.da;
   if (!loaderData) return [{ title: m.metaTitle }];
 
   const { siteUrl } = loaderData;
@@ -208,21 +287,23 @@ export default function KontaktOs({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = locale === "en" ? COPY.en : locale === "sv" ? COPY.sv : COPY.da;
   const fetcher = useFetcher<typeof kontaktSendAction>();
   const isSubmitting = fetcher.state !== "idle";
 
   // Keep no-JS users in their language: the English form posts to the English
   // action route so its confirmation page renders in English. With JS the
   // fetcher intercepts the response either way.
-  const sendAction = locale === "en" ? "/en/kontakt-send" : "/kontakt-send";
+  const sendAction = localizePath("/kontakt-send", locale);
 
   const rawError =
     fetcher.data && !fetcher.data.ok && "error" in fetcher.data ? fetcher.data.error : undefined;
   const shownError =
     locale === "en"
       ? (rawError ? (DA_TO_EN_ERRORS[rawError] ?? t.genericError) : t.genericError)
-      : (rawError ?? t.genericError);
+      : locale === "sv"
+        ? (rawError ? (DA_TO_SV_ERRORS[rawError] ?? t.genericError) : t.genericError)
+        : (rawError ?? t.genericError);
 
   const contactItems = [
     {

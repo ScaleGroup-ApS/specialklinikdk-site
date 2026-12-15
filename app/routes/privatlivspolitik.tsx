@@ -90,6 +90,45 @@ const COPY = {
     publisherAddress: "Taastrup Hovedgade 80, 2. th, 2630 Taastrup",
     emailLabel: "Email: ",
   },
+  sv: {
+    eyebrow: "Juridiskt · Integritetspolicy",
+    headline: "Integritetspolicy",
+    sections: [
+      {
+        title: "Introduktion",
+        body: "När du besöker vår webbplats samlas information om dig in, som används för att anpassa och förbättra vårt innehåll. Om du inte vill att information samlas in bör du radera dina cookies och avstå från fortsatt användning av webbplatsen.",
+      },
+      {
+        title: "Cookies",
+        body: "Webbplatsen använder cookies, som är små textfiler som lagras på din enhet i syfte att känna igen dig, komma ihåg inställningar, föra statistik och rikta innehåll. Cookies kan inte innehålla skadlig kod.",
+      },
+      {
+        title: "Personuppgifter",
+        body: "Personuppgifter är information som kan hänföras till dig. Vi behandlar till exempel teknisk information, IP-adress, geografisk placering och vilka sidor du besöker. Om du själv anger uppgifter kan vi även behandla namn, telefonnummer, e-post, adress och betalningsuppgifter.",
+      },
+      {
+        title: "Säkerhet",
+        body: "Vi behandlar dina personuppgifter säkert och konfidentiellt i enlighet med gällande lagstiftning, inklusive dataskyddsförordningen (GDPR) och den danska dataskyddslagen. Uppgifterna används endast för de ändamål de samlats in för och raderas när de inte längre är relevanta.",
+      },
+      {
+        title: "Ändamål",
+        body: "Uppgifter används bland annat för att identifiera dig som användare, leverera de tjänster du efterfrågar, registrera köp/betalningar och optimera webbplats och innehåll.",
+      },
+      {
+        title: "Lagring och utlämnande",
+        body: "Uppgifter lagras endast så länge det är nödvändigt och lagligt. Data kan behandlas av databehandlare på våra vägnar. Utlämnande av personuppgifter som namn och e-post sker endast med samtycke.",
+      },
+    ] as Section[],
+    insightTitle: "Insyn och klagomål",
+    insightBefore:
+      "Du har rätt till insyn, rättelse, radering och invändning. Du kan kontakta oss på ",
+    insightAfter:
+      ". Du kan även lämna in ett klagomål till den danska dataskyddsmyndigheten (Datatilsynet).",
+    publisherTitle: "Utgivare",
+    publisherLine1: "Kirurgisk Klinik Brabrand v/Amin Bakhtyar Baram",
+    publisherAddress: "Taastrup Hovedgade 80, 2. th, 2630 Taastrup",
+    emailLabel: "E-post: ",
+  },
 } as const;
 
 const META = {
@@ -103,6 +142,11 @@ const META = {
     description:
       "Read how we process personal data, cookies, data storage, disclosure and your rights.",
   },
+  sv: {
+    title: "Integritetspolicy - Specialklinik Taastrup",
+    description:
+      "Läs hur vi behandlar personuppgifter, cookies, datalagring, utlämnande och dina rättigheter.",
+  },
 } as const;
 
 export async function loader({ request }: { request: Request }) {
@@ -112,7 +156,7 @@ export async function loader({ request }: { request: Request }) {
 
 export function meta({ loaderData, location }: { loaderData?: { siteUrl: string }; location?: { pathname: string } }) {
   const locale = localeFromPath(location?.pathname ?? "/privatlivspolitik");
-  const m = locale === "en" ? META.en : META.da;
+  const m = locale === "en" ? META.en : locale === "sv" ? META.sv : META.da;
   if (!loaderData) return [{ title: m.title }];
 
   const { siteUrl } = loaderData;
@@ -138,7 +182,7 @@ export default function Privatlivspolitik({ loaderData }: { loaderData: { siteUr
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = locale === "en" ? COPY.en : locale === "sv" ? COPY.sv : COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">

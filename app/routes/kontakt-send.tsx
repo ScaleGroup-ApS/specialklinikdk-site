@@ -5,7 +5,7 @@ import { Footer } from "~/components/Footer";
 import { SubpageHero } from "~/components/shared/SubpageHero";
 import { ContentSection } from "~/components/shared/ContentSection";
 import { submitContactForm } from "~/lib/crm.server";
-import { localeFromPath } from "~/lib/i18n";
+import { localeFromPath, localizePath, pick } from "~/lib/i18n";
 import type { Route } from "./+types/kontakt-send";
 
 // Per-locale copy for the no-JS confirmation page. The page is noindex,nofollow
@@ -30,6 +30,15 @@ const COPY = {
     genericError: "An error occurred. Please try again.",
     back: "Back to contact",
   },
+  sv: {
+    title: "Kontakta Specialklinik Taastrup",
+    eyebrow: "Kontakt",
+    okHeadline: "Tack för ditt meddelande.",
+    errHeadline: "Meddelandet kunde inte skickas.",
+    okBody: "Vi återkommer till dig så snart som möjligt.",
+    genericError: "Ett fel uppstod. Försök igen.",
+    back: "Tillbaka till kontakt",
+  },
 } as const;
 
 // The action returns Danish error strings; map the known ones to English on the
@@ -41,8 +50,18 @@ const DA_TO_EN_ERRORS: Record<string, string> = {
     "Please confirm that you are not a robot and try again.",
 };
 
+// Swedish equivalents of the server's Danish error strings. The server keys are
+// never changed.
+const DA_TO_SV_ERRORS: Record<string, string> = {
+  "Udfyld venligst navn og email.": "Fyll i ditt namn och din e-post.",
+  "Beskeden kunne ikke sendes. Prøv igen.": "Meddelandet kunde inte skickas. Försök igen.",
+  "Bekræft venligst, at du ikke er en robot, og prøv igen.":
+    "Bekräfta att du inte är en robot och försök igen.",
+};
+
 export function meta({ location }: Route.MetaArgs) {
-  const t = localeFromPath(location?.pathname ?? "/kontakt-send") === "en" ? COPY.en : COPY.da;
+  const locale = localeFromPath(location?.pathname ?? "/kontakt-send");
+  const t = locale === "en" ? COPY.en : locale === "sv" ? COPY.sv : COPY.da;
   return [
     { title: t.title },
     { name: "robots", content: "noindex, nofollow" },
@@ -113,13 +132,15 @@ export default function KontaktSend() {
   const result = useActionData<typeof action>();
   const siteName = "Specialklinik Taastrup";
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = locale === "en" ? COPY.en : locale === "sv" ? COPY.sv : COPY.da;
 
   const rawError = result && "error" in result ? result.error : undefined;
   const shownError =
     locale === "en"
       ? (rawError ? (DA_TO_EN_ERRORS[rawError] ?? t.genericError) : t.genericError)
-      : (rawError ?? t.genericError);
+      : locale === "sv"
+        ? (rawError ? (DA_TO_SV_ERRORS[rawError] ?? t.genericError) : t.genericError)
+        : (rawError ?? t.genericError);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -134,7 +155,7 @@ export default function KontaktSend() {
 
         <ContentSection bg="white" narrow>
           <Link
-            to={locale === "en" ? "/en/kontakt-os" : "/kontakt-os"}
+            to={localizePath("/kontakt-os", locale)}
             className="animated-link text-[color:var(--color-ink)] font-medium text-[15px]"
           >
             {t.back}

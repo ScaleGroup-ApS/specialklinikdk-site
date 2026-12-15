@@ -44,6 +44,28 @@ const EN_PAGES: Array<[path: string, file: string]> = [
   ["en/cookiepolitik", "routes/en.cookiepolitik.tsx"],
 ];
 
+// Swedish pages that exist today (must match SV_READY in i18n.ts, plus the two
+// noindex utility targets). Same thin-wrapper pattern as EN_PAGES: each Swedish
+// route re-exports its Danish module and the shared component reads the locale
+// from the URL. A page joins this list in the same PR that adds its Swedish copy.
+const SV_PAGES: Array<[path: string, file: string]> = [
+  ["sv", "routes/sv.index.tsx"], // the `/sv` home
+  ["sv/priser", "routes/sv.priser.tsx"],
+  ["sv/omskaering", "routes/sv.omskaering.tsx"],
+  ["sv/forberedelse-inden-omskaering", "routes/sv.forberedelse-inden-omskaering.tsx"],
+  ["sv/omskaering-med-klassisk-metode", "routes/sv.omskaering-med-klassisk-metode.tsx"],
+  ["sv/omskaering-med-ringmetoden", "routes/sv.omskaering-med-ringmetoden.tsx"],
+  ["sv/omskaering-med-fuld-bedoevelse", "routes/sv.omskaering-med-fuld-bedoevelse.tsx"],
+  ["sv/om-os", "routes/sv.omos.tsx"],
+  ["sv/faq", "routes/sv.faq.tsx"],
+  ["sv/kontakt-os", "routes/sv.kontaktos.tsx"],
+  ["sv/kontakt-send", "routes/sv.kontakt-send.tsx"],
+  ["sv/booking", "routes/sv.booking.tsx"],
+  ["sv/tak-for-din-booking", "routes/sv.tak-for-din-booking.tsx"],
+  ["sv/privatlivspolitik", "routes/sv.privatlivspolitik.tsx"],
+  ["sv/cookiepolitik", "routes/sv.cookiepolitik.tsx"],
+];
+
 export default [
   index("routes/index.tsx"),
   route("robots.txt", "routes/robots[.]txt.tsx"),
@@ -52,6 +74,8 @@ export default [
   ...PAGES.map(([path, file]) => route(path, file)),
 
   ...EN_PAGES.map(([path, file]) => route(path, file, { id: `en-${path.replace(/\//g, "-")}` })),
+
+  ...SV_PAGES.map(([path, file]) => route(path, file, { id: `sv-${path.replace(/\//g, "-")}` })),
 
   route("*", "routes/catch-all.tsx"),
 ] satisfies RouteConfig;

@@ -35,11 +35,16 @@ const META = {
     description:
       "At Specialklinik Taastrup we offer professional circumcision performed by experienced, licensed doctors and healthcare professionals. We specialise in circumcision and always ensure our patients a safe and effective treatment.",
   },
+  sv: {
+    title: "Specialklinik Taastrup | Professionell omskärelse i trygga ramar",
+    description:
+      "Hos Specialklinik Taastrup erbjuder vi professionella omskärelseingrepp utförda av erfarna läkare och vårdpersonal. Vi är specialiserade på omskärelsebehandlingar och ser alltid till att ge våra patienter en säker och effektiv behandling.",
+  },
 } as const;
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/");
-  const m = locale === "en" ? META.en : META.da;
+  const m = META[locale] ?? META.da;
   if (!loaderData) return [{ title: m.title }];
 
   const { siteUrl } = loaderData;

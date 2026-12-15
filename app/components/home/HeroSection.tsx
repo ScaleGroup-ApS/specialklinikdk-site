@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router";
 import { AnimatedWords } from "~/components/motion/AnimatedWords";
 import { HandDrawnUnderline } from "~/components/motion/HandDrawnUnderline";
 import { MagneticButton } from "~/components/motion/MagneticButton";
-import { localeFromPath, localizedHref } from "~/lib/i18n";
+import { localeFromPath, localizedHref, pick } from "~/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -45,12 +45,30 @@ const T = {
     rating: "4.9 / 5 · 100+ reviews",
     scroll: "Scroll",
   },
+  sv: {
+    status: "Öppet efter överenskommelse",
+    authorised: "Legitimerad läkare · Styrelsen for Patientsikkerhed",
+    place: "Taastrup · Köpenhamn",
+    h1a: "Trygghet",
+    h1b: "hela",
+    h1c: "vägen",
+    lead:
+      "Rituell omskärelse av pojkar utförd av legitimerad läkare i lugna, professionella lokaler. Vi vägleder er tryggt genom hela förloppet — med klinisk omsorg, tydlig information och respekt för ert val.",
+    book: "Boka tid",
+    prices: "Se priser",
+    imgAlt: "Specialklinik Taastrup — kliniken inifrån",
+    chosen: "Hundratals föräldrar har valt oss",
+    documented: "Dokumenterat förlopp · Lagstadgad patientförsäkring",
+    recommended: "Rekommenderas av föräldrar",
+    rating: "4.9 / 5 · 100+ omdömen",
+    scroll: "Scrolla",
+  },
 } as const;
 
 export function HeroSection() {
   const reduce = useReducedMotion();
   const locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? T.en : T.da;
+  const t = locale === "en" ? T.en : locale === "sv" ? T.sv : T.da;
   const L = (p: string) => localizedHref(p, locale);
 
   return (

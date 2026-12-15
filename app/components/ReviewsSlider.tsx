@@ -40,6 +40,18 @@ const UI = {
     showReview: (n: number) => `Show review ${n}`,
     stars: (n: number) => `${n} out of 5 stars`,
   },
+  sv: {
+    sticker: "Föräldrar berättar",
+    h2a: "Ord från",
+    h2b: "familjer",
+    h2c: "som har varit hos oss.",
+    reviews: "Omdömen",
+    seeAll: "Se alla",
+    prev: "Föregående omdöme",
+    next: "Nästa omdöme",
+    showReview: (n: number) => `Visa omdöme ${n}`,
+    stars: (n: number) => `${n} av 5 stjärnor`,
+  },
 } as const;
 
 // Public profile pages the stat cards link out to. Leave a value empty to
@@ -568,7 +580,8 @@ const REVIEWS: Review[] = [
 ];
 
 export function ReviewsSlider({ reviews = REVIEWS }: { reviews?: Review[] }) {
-  const t = localeFromPath(useLocation().pathname) === "en" ? UI.en : UI.da;
+  const rsLocale = localeFromPath(useLocation().pathname);
+  const t = rsLocale === "en" ? UI.en : rsLocale === "sv" ? UI.sv : UI.da;
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const total = reviews.length;

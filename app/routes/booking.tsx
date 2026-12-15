@@ -21,7 +21,7 @@ type InfoCard = {
   link?: { to: string; label: string };
 };
 
-const COPY: Record<"da" | "en", {
+const COPY: Record<Locale, {
   heroEyebrow: string;
   heroLine1: string;
   heroLine2: string;
@@ -93,6 +93,35 @@ const COPY: Record<"da" | "en", {
     fallbackLink: "open the booking in a new tab",
     fallbackPost: ".",
   },
+  sv: {
+    heroEyebrow: "Bokning · Online tidsbokning",
+    heroLine1: "Boka en",
+    heroLine2: "tid.",
+    heroBody:
+      "Här kan ni boka en tid för att få er son omskuren. Observera att kliniken endast har öppet på bestämda dagar.",
+    imageAlt: "Specialklinik Taastrup — kliniken",
+    infoCards: [
+      {
+        title: "Pojkar över 10 år",
+        body: "Omskärelse av pojkar över 10 år eller vuxenomskärelse kräver kontakt med kliniken före tidsbokning.",
+      },
+      {
+        title: "Läs förberedelsen först",
+        body: "Innan ni bokar tid rekommenderar vi att ni läser avsnitten om förberedelse inför ingreppet och informationen om pojkomskärelse.",
+        link: { to: "/forberedelse-inden-omskaering", label: "Läs förberedelsen" },
+      },
+      {
+        title: "Avbokning",
+        body: "Om ni inte kan komma ber vi er avboka så tidigt som möjligt i bokningsmodulen eller skriva till kontakt@specialklinik.dk.",
+      },
+    ],
+    bookingEyebrow: "Onlinebokning",
+    bookingHeading: "Välj en ledig tid",
+    iframeTitle: "Onlinebokning - Specialklinik Taastrup",
+    fallbackPre: "Om bokningsfönstret inte visas kan du ",
+    fallbackLink: "öppna bokningen i en ny flik",
+    fallbackPost: ".",
+  },
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -111,11 +140,16 @@ const META = {
     description:
       "Book an appointment for a professional circumcision at Specialklinik Taastrup. We offer our patients safe and effective treatment, performed by experienced, licensed doctors and healthcare professionals. Contact us today to book an appointment and get answers to any questions you may have about the procedure and its benefits. We look forward to hearing from you!",
   },
+  sv: {
+    title: "Boka tid för omskärelse hos Specialklinik Taastrup",
+    description:
+      "Boka en tid för ett professionellt omskärelseingrepp hos Specialklinik Taastrup. Vi erbjuder våra patienter en säker och effektiv behandling, utförd av erfarna läkare och vårdpersonal. Kontakta oss idag för att boka en tid och få svar på eventuella frågor du kan ha om ingreppet och dess fördelar. Vi ser fram emot att höra från dig!",
+  },
 } as const;
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeFromPath(location?.pathname ?? "/booking");
-  const m = locale === "en" ? META.en : META.da;
+  const m = META[locale] ?? META.da;
   if (!loaderData) return [{ title: m.title }];
 
   const { siteUrl } = loaderData;
@@ -141,7 +175,7 @@ export default function Booking({ loaderData }: Route.ComponentProps) {
   const { siteUrl } = loaderData;
   const siteName = "Specialklinik Taastrup";
   const locale: Locale = localeFromPath(useLocation().pathname);
-  const t = locale === "en" ? COPY.en : COPY.da;
+  const t = COPY[locale] ?? COPY.da;
 
   return (
     <div className="flex flex-col min-h-screen">
