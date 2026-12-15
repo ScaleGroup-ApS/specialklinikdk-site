@@ -62,8 +62,8 @@ const GOOGLE_URL = "https://www.google.com/maps?cid=16535002851184095999";
 // Total public review counts shown on the stat cards. The slider rotates a
 // curated subset, so these track the live profile totals rather than the
 // number of quotes in REVIEWS — keep them in sync when checking the profiles.
-const GOOGLE_TOTAL = 44;
-const TRUSTPILOT_TOTAL = 45;
+const GOOGLE_TOTAL = 45;
+const TRUSTPILOT_TOTAL = 48;
 
 export type ReviewSource = "google" | "trustpilot";
 
@@ -76,8 +76,47 @@ export type Review = {
   context?: string;
 };
 
-// Real reviews from Trustpilot + Google, sorted newest first.
+// Real reviews from Trustpilot + Google, sorted newest first. Quotes are
+// verbatim from the source (shortened only with a visible "…"); only the UI
+// chrome above is translated.
+// Sources (last fetched 2026-12-15):
+//   Google:     https://www.google.com/maps?cid=16535002851184095999
+//               ("Specialklinik Taastrup", live 5,0 / 45 reviews)
+//   Trustpilot: https://dk.trustpilot.com/review/specialklinik.dk
+//               (live 4,7 / 48 reviews)
 const REVIEWS: Review[] = [
+  {
+    source: "trustpilot",
+    name: "Emad Alwadi",
+    date: "6. dec. 2026",
+    rating: 5,
+    quote:
+      "Super hurtige og dybdegående. De gennemgår hele proceduren fra start til slut, og der er både tid og plads til spørgsmål, hvilket gør, at man føler sig helt tryg. Derudover er læge Amin rigtig hurtig til at besvare henvendelser. En rigtig god oplevelse!",
+  },
+  {
+    source: "google",
+    name: "Sufia Senusi",
+    date: "dec. 2026",
+    rating: 5,
+    quote:
+      "We visited the clinic from Norway and we had a good experience. The doctor was knowledgeable and professional and communicated clearly about the procedure and about the after care. My son has healed good after the procedure and would recommend this clinic. Thank you.",
+    context: "Norge",
+  },
+  {
+    source: "trustpilot",
+    name: "Ödülay",
+    date: "16. nov. 2026",
+    rating: 5,
+    quote:
+      "Super hurtige og dybdegående. De fortæller hele proceduren fra start til slut. Der er plads og tid til spørgsmål og man føler sig tryg. Derudover er læge, Amin, hurtig til at besvare henvendelser ved bekymring mm.",
+  },
+  {
+    source: "trustpilot",
+    name: "Jonas",
+    date: "7. nov. 2026",
+    rating: 5,
+    quote: "De er profesionelle og grundige. Kan kun anbefales!",
+  },
   {
     source: "trustpilot",
     name: "Zainab Khan",
@@ -118,7 +157,7 @@ const REVIEWS: Review[] = [
     date: "sep. 2026",
     rating: 5,
     quote:
-      "Meget professionel håndtering af både patient og forældre. De er rigtig gode til at informere, og man føler sig i trygge hænder.",
+      "Meget professionel håndtering af både patient og forældre. De er rigtig gode til at informere og man føler sig i trykke hænder.",
   },
   {
     source: "trustpilot",
@@ -142,8 +181,8 @@ const REVIEWS: Review[] = [
     date: "30. aug. 2026",
     rating: 5,
     quote:
-      "Vi er rigtig glade for vores oplevelse hos klinikken. Fra første kontakt følte vi os trygge og godt informeret, og personalet var både professionelle, venlige og omsorgsfulde over for vores søn. Vi kom fra Sverige for at få vores søn omskåret, og hele forløbet var nemt og trygt. Vi fik god vejledning både før og efter behandlingen, og personalet tog sig tid til at besvare vores spørgsmål og bekymringer. Vi valgte Circumplast-metoden, og samlet set har det været et rigtig godt forløb. Vi kan varmt anbefale klinikken — også til familier, der bor i Sverige og overvejer at tage til Danmark for omskæring. Vi følte os i trygge hænder hele vejen igennem.",
-    context: "Circumplast",
+      "Vi er rigtig glade for vores oplevelse hos klinikken. Fra første kontakt følte vi os trygge og godt informeret, og personalet var både professionelle, venlige og omsorgsfulde over for vores søn. Vi kom fra Sverige for at få vores søn omskåret, og hele forløbet var nemt og trygt. Vi fik god vejledning både før og efter behandlingen, og personalet tog sig tid til at besvare vores spørgsmål og bekymringer. Vi valgte Cirkumplast-metoden, og selvom vi selvfølgelig var spændte på, hvordan helingen ville forløbe, har det samlet set været et rigtig godt forløb. Vi oplevede, at personalet havde god erfaring og var meget opmærksomme på vores søns trivsel. Vi kan varmt anbefale klinikken – også til familier, der bor i Sverige og overvejer at tage til Danmark for at få foretaget omskæring. Vi følte os i trygge hænder hele vejen igennem.",
+    context: "Cirkumplast",
   },
   {
     source: "google",
@@ -159,7 +198,7 @@ const REVIEWS: Review[] = [
     date: "aug. 2026",
     rating: 5,
     quote:
-      "Jeg kan varmt anbefale denne klinik. Jeg havde min søn med til omskæring, og vi havde en rigtig god oplevelse fra start til slut. Både lægen og assistenten var meget professionelle, venlige og omsorgsfulde.",
+      "Jeg kan varmt anbefale denne klinik. Jeg havde min søn med til omskæring, og vi havde en rigtig god oplevelse fra start til slut. Både lægen og assistenten var meget professionelle, venlige og omsorgsfulde, hvilket gjorde, at vi følte os trygge gennem hele forløbet. Indgrebet gik rigtig godt, og vi fik grundig information både før og efter behandlingen. Resultatet blev virkelig flot, og helingen forløb uden problemer. Vi er meget tilfredse med hele oplevelsen og kan varmt anbefale klinikken til andre forældre.",
   },
   {
     source: "google",
